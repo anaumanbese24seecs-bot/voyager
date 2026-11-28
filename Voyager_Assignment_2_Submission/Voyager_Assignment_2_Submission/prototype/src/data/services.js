@@ -1,0 +1,65 @@
+export const SERVICES = [
+  {
+    id: 1,
+    title: 'Aromatherapy Massage',
+    duration: '60 minutes',
+    location: 'Spa Wing A',
+    price: 'PKR 4,500',
+    image: '/aromatherapymassage.jpg',
+    category: 'Spa',
+  },
+  {
+    id: 2,
+    title: 'Sunrise Yoga Session',
+    duration: '45 minutes',
+    location: 'Garden Terrace',
+    price: 'PKR 2,200',
+    image: '/sunriseyogasession.jpg',
+    category: 'Wellness',
+  },
+  {
+    id: 3,
+    title: 'Wellness Dining Experience',
+    duration: 'Dinner',
+    location: 'Terrace Restaurant',
+    price: 'PKR 3,800',
+    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=400&auto=format&fit=crop',
+    category: 'Dining',
+  },
+  {
+    id: 4,
+    title: 'Guided Nature Walk',
+    duration: '2 hours',
+    location: 'Mountain Trail',
+    price: 'PKR 1,500',
+    image: 'https://images.unsplash.com/photo-1551698618-1dfe5d97d256?q=80&w=400&auto=format&fit=crop',
+    category: 'Activity',
+  },
+];
+
+export const INITIAL_ITINERARY = [
+  {
+    id: 't1',
+    day: 'Day 1',
+    date: 'Oct 12, 2026',
+    title: 'Arrival & Check-in',
+    time: '09:00 AM',
+    status: 'Confirmed',
+  },
+  {
+    id: 't2',
+    day: 'Day 1',
+    date: 'Oct 12, 2026',
+    title: 'Aromatherapy Massage',
+    time: '02:00 PM',
+    status: 'Confirmed',
+  },
+  {
+    id: 't3',
+    day: 'Day 2',
+    date: 'Oct 13, 2026',
+    title: 'Sunrise Yoga Session',
+    time: '08:00 AM',
+    status: 'Confirmed',
+  },
+];

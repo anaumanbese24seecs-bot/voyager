@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1560" width="1440" height="1560">
+  <title>Voyager Resort &amp; Spa Page — Low-Fidelity Wireframe</title>
+  <defs>
+    <style>
+      .bg{fill:#F4EBDD;}
+      .white{fill:#FFFFFF;}
+      .card{fill:#FFFFFF;stroke:#D8CBB8;stroke-width:1;}
+      .img{fill:#D9D0C2;stroke:#C9BDA9;stroke-width:1;}
+      .imglabel{fill:#8C7F6E;font-family:Inter,Arial,sans-serif;font-size:13px;text-anchor:middle;}
+      .h1{font-family:'Playfair Display',Georgia,serif;font-size:44px;font-weight:700;fill:#342820;}
+      .h3{font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:700;fill:#342820;}
+      .serif{font-family:'Playfair Display',Georgia,serif;fill:#342820;}
+      .body{font-family:Inter,Arial,sans-serif;font-size:15px;fill:#342820;}
+      .muted{font-family:Inter,Arial,sans-serif;font-size:14px;fill:#7A6E62;}
+      .small{font-family:Inter,Arial,sans-serif;font-size:12px;fill:#7A6E62;}
+      .kicker{font-family:'DM Serif Display',Georgia,serif;font-size:14px;font-weight:600;letter-spacing:2px;fill:#D94B3F;}
+      .btn{font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;text-anchor:middle;}
+      .btntext{fill:#F4EBDD;}
+      .btnprimary{fill:#D94B3F;}
+      .outline{fill:none;stroke:#D94B3F;stroke-width:2;}
+      .tomatotext{fill:#D94B3F;}
+      .pill{fill:#FFFFFF;stroke:#D8CBB8;stroke-width:1;}
+      .pillactive{fill:#D94B3F;}
+      .pilltext{font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:500;fill:#342820;text-anchor:middle;}
+      .pilltextactive{fill:#F4EBDD;}
+      .mustard{fill:#D5A72E;}
+      .footer{fill:#342820;}
+      .footertext{fill:#F4EBDD;font-family:Inter,Arial,sans-serif;font-size:13px;text-anchor:middle;}
+      .line{stroke:#D8CBB8;stroke-width:1;}
+      .field{fill:#FFFFFF;stroke:#D8CBB8;stroke-width:1;}
+      .red{fill:#D94B3F;}
+      .espresso{fill:#342820;}
+      .creamtext{fill:#F4EBDD;}
+      .mustardtext{fill:#D5A72E;}
+      .olivetext{fill:#777C53;}
+      .ambertext{fill:#8A6A12;}
+    </style>
+  </defs>
+
+  <rect width="1440" height="1560" class="bg"/>
+
+  <!-- ===== Navigation ===== -->
+  <rect x="0" y="0" width="1440" height="80" class="bg"/>
+  <line x1="0" y1="80" x2="1440" y2="80" class="line"/>
+  <text x="60" y="50" class="serif red" font-size="28" font-weight="700" letter-spacing="1">VOYAGER</text>
+
+  <rect x="400" y="24" width="82" height="34" rx="17" class="pill"/>
+  <text x="441" y="46" class="pilltext">HOME</text>
+  <rect x="492" y="24" width="150" height="34" rx="17" class="pillactive"/>
+  <text x="567" y="46" class="pilltext pilltextactive">Resort &amp; Spa</text>
+  <rect x="652" y="24" width="98" height="34" rx="17" class="pill"/>
+  <text x="701" y="46" class="pilltext">Itinerary</text>
+  <rect x="760" y="24" width="98" height="34" rx="17" class="pill"/>
+  <text x="809" y="46" class="pilltext">Contact</text>
+  <rect x="1130" y="22" width="250" height="38" rx="19" class="mustard"/>
+  <text x="1255" y="46" class="pilltext">SIGN UP / LOG IN</text>
+
+  <!-- ===== Page header ===== -->
+  <text x="60" y="150" class="kicker">RESORT &amp; SPA</text>
+  <text x="60" y="206" class="h1">Wellness Services</text>
+  <text x="60" y="246" class="muted" font-size="15">Browse spa treatments, wellness activities, dining experiences, and coastal adventures — each designed for the solo traveler.</text>
+
+  <!-- ===== Filter bar ===== -->
+  <text x="60" y="334" class="body" font-weight="600">Category</text>
+  <rect x="150" y="306" width="260" height="48" rx="6" class="field"/>
+  <text x="170" y="336" class="body">All Services</text>
+  <text x="388" y="336" class="body">▾</text>
+  <rect x="430" y="306" width="160" height="48" rx="6" class="outline"/>
+  <text x="510" y="336" class="btn tomatotext">Clear Filters</text>
+  <text x="612" y="336" class="small">Filters update the service list instantly.</text>
+
+  <!-- ===== Services grid ===== -->
+  <!-- Row 1 -->
+  <!-- Card 1 -->
+  <rect x="60" y="386" width="420" height="470" rx="6" class="card"/>
+  <rect x="60" y="386" width="420" height="220" class="img"/>
+  <text x="270" y="502" class="imglabel">Service image placeholder</text>
+  <text x="80" y="640" class="small red" letter-spacing="1">SPA</text>
+  <text x="80" y="674" class="h3">Aromatherapy Massage</text>
+  <text x="80" y="702" class="small">60 minutes  ·  Spa Wing A</text>
+  <text x="80" y="750" class="serif" font-size="20" font-weight="600">PKR 4,500</text>
+  <line x1="80" y1="772" x2="460" y2="772" class="line"/>
+  <rect x="80" y="790" width="380" height="48" rx="6" class="btnprimary"/>
+  <text x="270" y="820" class="btn btntext">Add to Trip →</text>
+
+  <!-- Card 2 -->
+  <rect x="510" y="386" width="420" height="470" rx="6" class="card"/>
+  <rect x="510" y="386" width="420" height="220" class="img"/>
+  <text x="720" y="502" class="imglabel">Service image placeholder</text>
+  <text x="530" y="640" class="small red" letter-spacing="1">WELLNESS</text>
+  <text x="530" y="674" class="h3">Sunrise Yoga Session</text>
+  <text x="530" y="702" class="small">45 minutes  ·  Garden Terrace</text>
+  <text x="530" y="750" class="serif" font-size="20" font-weight="600">PKR 2,200</text>
+  <line x1="530" y1="772" x2="910" y2="772" class="line"/>
+  <rect x="530" y="790" width="380" height="48" rx="6" class="btnprimary"/>
+  <text x="720" y="820" class="btn btntext">Add to Trip →</text>
+
+  <!-- Card 3 -->
+  <rect x="960" y="386" width="420" height="470" rx="6" class="card"/>
+  <rect x="960" y="386" width="420" height="220" class="img"/>
+  <text x="1170" y="502" class="imglabel">Service image placeholder</text>
+  <text x="980" y="640" class="small red" letter-spacing="1">DINING</text>
+  <text x="980" y="674" class="h3">Wellness Dining Experience</text>
+  <text x="980" y="702" class="small">Dinner  ·  Terrace Restaurant</text>
+  <text x="980" y="750" class="serif" font-size="20" font-weight="600">PKR 3,800</text>
+  <line x1="980" y1="772" x2="1360" y2="772" class="line"/>
+  <rect x="980" y="790" width="380" height="48" rx="6" class="btnprimary"/>
+  <text x="1170" y="820" class="btn btntext">Add to Trip →</text>
+
+  <!-- Row 2 -->
+  <!-- Card 4 -->
+  <rect x="60" y="886" width="420" height="470" rx="6" class="card"/>
+  <rect x="60" y="886" width="420" height="220" class="img"/>
+  <text x="270" y="1002" class="imglabel">Service image placeholder</text>
+  <text x="80" y="1140" class="small red" letter-spacing="1">ACTIVITY</text>
+  <text x="80" y="1174" class="h3">Guided Nature Walk</text>
+  <text x="80" y="1202" class="small">2 hours  ·  Mountain Trail</text>
+  <text x="80" y="1250" class="serif" font-size="20" font-weight="600">PKR 1,500</text>
+  <line x1="80" y1="1272" x2="460" y2="1272" class="line"/>
+  <rect x="80" y="1290" width="380" height="48" rx="6" class="btnprimary"/>
+  <text x="270" y="1320" class="btn btntext">Add to Trip →</text>
+
+  <!-- ===== Confirmation toast ===== -->
+  <rect x="60" y="1392" width="1320" height="56" rx="6" fill="#F3E4B8" stroke="#D5A72E" stroke-width="1"/>
+  <text x="80" y="1426" class="body">✦  Guided Nature Walk has been added to your itinerary.</text>
+
+  <!-- ===== Footer ===== -->
+  <rect x="0" y="1480" width="1440" height="80" class="footer"/>
+  <text x="720" y="1518" class="footertext">© 2026 Voyager Wellness Travel — A summer somewhere.</text>
+  <text x="720" y="1542" class="footertext">Privacy        Terms        Contact</text>
+</svg>

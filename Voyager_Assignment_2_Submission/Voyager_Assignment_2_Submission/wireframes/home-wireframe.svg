@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 2554" width="1440" height="2554">
+  <title>Voyager Home Page — Low-Fidelity Wireframe</title>
+  <defs>
+    <style>
+      .bg{fill:#F4EBDD;}
+      .paper{fill:#E9DCC7;}
+      .white{fill:#FFFFFF;}
+      .card{fill:#FFFFFF;stroke:#D8CBB8;stroke-width:1;}
+      .img{fill:#D9D0C2;stroke:#C9BDA9;stroke-width:1;}
+      .imglabel{fill:#8C7F6E;font-family:Inter,Arial,sans-serif;font-size:13px;text-anchor:middle;}
+      .h1{font-family:'Playfair Display',Georgia,serif;font-size:44px;font-weight:700;fill:#342820;}
+      .h2{font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:700;fill:#342820;}
+      .h3{font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:700;fill:#342820;}
+      .serif{font-family:'Playfair Display',Georgia,serif;fill:#342820;}
+      .body{font-family:Inter,Arial,sans-serif;font-size:15px;fill:#342820;}
+      .muted{font-family:Inter,Arial,sans-serif;font-size:14px;fill:#7A6E62;}
+      .small{font-family:Inter,Arial,sans-serif;font-size:12px;fill:#7A6E62;}
+      .kicker{font-family:'DM Serif Display',Georgia,serif;font-size:14px;font-weight:600;letter-spacing:2px;fill:#D94B3F;}
+      .btn{font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;text-anchor:middle;}
+      .btntext{fill:#F4EBDD;}
+      .btnprimary{fill:#D94B3F;}
+      .outline{fill:none;stroke:#D94B3F;stroke-width:2;}
+      .tomatotext{fill:#D94B3F;}
+      .pill{fill:#FFFFFF;stroke:#D8CBB8;stroke-width:1;}
+      .pillactive{fill:#D94B3F;}
+      .pilltext{font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:500;fill:#342820;text-anchor:middle;}
+      .pilltextactive{fill:#F4EBDD;}
+      .mustard{fill:#D5A72E;}
+      .footer{fill:#342820;}
+      .footertext{fill:#F4EBDD;font-family:Inter,Arial,sans-serif;font-size:13px;text-anchor:middle;}
+      .line{stroke:#D8CBB8;stroke-width:1;}
+      .dash{stroke:#D8CBB8;stroke-width:1;stroke-dasharray:6 6;}
+      .red{fill:#D94B3F;}
+      .espresso{fill:#342820;}
+      .creamtext{fill:#F4EBDD;}
+      .mustardtext{fill:#D5A72E;}
+      .olivetext{fill:#777C53;}
+      .ambertext{fill:#8A6A12;}
+    </style>
+  </defs>
+
+  <rect width="1440" height="2554" class="bg"/>
+
+  <!-- ===== Navigation ===== -->
+  <rect x="0" y="0" width="1440" height="80" class="bg"/>
+  <line x1="0" y1="80" x2="1440" y2="80" class="line"/>
+  <text x="60" y="50" class="serif red" font-size="28" font-weight="700" letter-spacing="1">VOYAGER</text>
+
+  <rect x="400" y="24" width="82" height="34" rx="17" class="pillactive"/>
+  <text x="441" y="46" class="pilltext pilltextactive">HOME</text>
+  <rect x="492" y="24" width="150" height="34" rx="17" class="pill"/>
+  <text x="567" y="46" class="pilltext">Resort &amp; Spa</text>
+  <rect x="652" y="24" width="98" height="34" rx="17" class="pill"/>
+  <text x="701" y="46" class="pilltext">Itinerary</text>
+  <rect x="760" y="24" width="98" height="34" rx="17" class="pill"/>
+  <text x="809" y="46" class="pilltext">Contact</text>
+  <rect x="1130" y="22" width="250" height="38" rx="19" class="mustard"/>
+  <text x="1255" y="46" class="pilltext">SIGN UP / LOG IN</text>
+
+  <!-- ===== Marquee strip ===== -->
+  <rect x="0" y="80" width="1440" height="44" fill="#D94B3F"/>
+  <text x="40" y="108" fill="#F4EBDD" font-family="Inter,Arial,sans-serif" font-size="12" letter-spacing="1">GOOD DAYS, GOOD PLACES, GOOD MEMORIES</text>
+  <text x="390" y="108" fill="#F4EBDD" font-family="Inter,Arial,sans-serif" font-size="12" letter-spacing="1">·  TAKE THE SCENIC ROUTE</text>
+  <text x="650" y="108" fill="#F4EBDD" font-family="Inter,Arial,sans-serif" font-size="12" letter-spacing="1">·  A LITTLE MORE SUMMER</text>
+  <text x="910" y="108" fill="#F4EBDD" font-family="Inter,Arial,sans-serif" font-size="12" letter-spacing="1">·  WANDER A LITTLE FURTHER</text>
+  <text x="1190" y="108" fill="#F4EBDD" font-family="Inter,Arial,sans-serif" font-size="12" letter-spacing="1">·  FIND YOUR OWN PARADISE</text>
+
+  <!-- ===== Hero ===== -->
+  <rect x="0" y="124" width="1440" height="560" class="img"/>
+  <rect x="0" y="124" width="1440" height="560" fill="#F4EBDD" opacity="0.5"/>
+  <text x="1390" y="152" class="small" text-anchor="end">Hero image — full-bleed coastal sunrise / sunset photograph</text>
+
+  <text x="90" y="300" class="kicker">WELLNESS TRAVEL FOR SOLO JOURNEYS</text>
+  <text x="90" y="372" class="h1" font-size="62" font-style="italic">From Sunrise to Sunset</text>
+  <rect x="90" y="420" width="232" height="56" rx="8" class="btnprimary"/>
+  <text x="206" y="455" class="btn btntext">Explore Services →</text>
+  <rect x="342" y="420" width="220" height="56" rx="8" class="outline"/>
+  <text x="452" y="455" class="btn tomatotext">Plan Your Trip →</text>
+
+  <!-- Floating decorative objects -->
+  <text x="1120" y="238" fill="#D5A72E" font-family="Inter,Arial,sans-serif" font-size="16" opacity="0.8">SUN</text>
+  <text x="1250" y="340" fill="#557E92" font-family="Inter,Arial,sans-serif" font-size="16" opacity="0.7">POST</text>
+  <text x="1150" y="480" fill="#777C53" font-family="Inter,Arial,sans-serif" font-size="16" opacity="0.7">SHELL</text>
+  <text x="1300" y="560" fill="#D94B3F" font-family="Inter,Arial,sans-serif" font-size="16" opacity="0.65">SURF</text>
+
+  <!-- ===== Featured Moments / value grid ===== -->
+  <rect x="0" y="684" width="1440" height="430" class="bg"/>
+  <line x1="0" y1="684" x2="1440" y2="684" class="line"/>
+  <text x="720" y="748" class="kicker" text-anchor="middle">FEATURED MOMENTS</text>
+  <text x="720" y="794" class="h2" text-anchor="middle">Sunrise, Spa &amp; Coastal Escapes</text>
+
+  <!-- value card 1 -->
+  <rect x="60" y="820" width="420" height="250" rx="6" class="card"/>
+  <rect x="60" y="820" width="420" height="160" class="img"/>
+  <text x="270" y="906" class="imglabel">Image placeholder</text>
+  <text x="80" y="1016" class="small red" letter-spacing="1">WELLNESS</text>
+  <text x="80" y="1046" class="h3">Sunrise Yoga Session</text>
+
+  <!-- value card 2 -->
+  <rect x="510" y="820" width="420" height="250" rx="6" class="card"/>
+  <rect x="510" y="820" width="420" height="160" class="img"/>
+  <text x="720" y="906" class="imglabel">Image placeholder</text>
+  <text x="530" y="1016" class="small red" letter-spacing="1">SPA</text>
+  <text x="530" y="1046" class="h3">Aromatherapy Massage</text>
+
+  <!-- value card 3 -->
+  <rect x="960" y="820" width="420" height="250" rx="6" class="card"/>
+  <rect x="960" y="820" width="420" height="160" class="img"/>
+  <text x="1170" y="906" class="imglabel">Image placeholder</text>
+  <text x="980" y="1016" class="small red" letter-spacing="1">ITALY</text>
+  <text x="980" y="1046" class="h3">Amalfi Coast Escape</text>
+
+  <!-- ===== Destination discovery ===== -->
+  <rect x="0" y="1114" width="1440" height="520" class="paper"/>
+  <text x="720" y="1174" class="kicker" text-anchor="middle">DESTINATION DISCOVERY</text>
+  <text x="720" y="1218" class="h2" text-anchor="middle">Coastal escapes &amp; mountain retreats</text>
+  <text x="720" y="1248" class="muted" text-anchor="middle">Hand-picked wellness destinations photographed with the warmth of a travel journal.</text>
+
+  <!-- destination 1 -->
+  <rect x="60" y="1275" width="420" height="330" rx="6" class="card"/>
+  <rect x="60" y="1275" width="420" height="170" class="img"/>
+  <text x="270" y="1366" class="imglabel">Destination image placeholder</text>
+  <text x="80" y="1480" class="small red" letter-spacing="1">ITALY</text>
+  <text x="80" y="1510" class="h3">The Amalfi Coast</text>
+  <text x="80" y="1538" class="small">Cliffside wellness retreats and seaside dining.</text>
+  <text x="80" y="1585" class="small espresso">From PKR 85,000</text>
+  <text x="460" y="1585" class="small red" text-anchor="end">View →</text>
+
+  <!-- destination 2 -->
+  <rect x="510" y="1275" width="420" height="330" rx="6" class="card"/>
+  <rect x="510" y="1275" width="420" height="170" class="img"/>
+  <text x="720" y="1366" class="imglabel">Destination image placeholder</text>
+  <text x="530" y="1480" class="small red" letter-spacing="1">PAKISTAN</text>
+  <text x="530" y="1510" class="h3">Hunza Valley</text>
+  <text x="530" y="1538" class="small">Mountain serenity and northern hospitality.</text>
+  <text x="530" y="1585" class="small espresso">From PKR 62,000</text>
+  <text x="910" y="1585" class="small red" text-anchor="end">View →</text>
+
+  <!-- destination 3 -->
+  <rect x="960" y="1275" width="420" height="330" rx="6" class="card"/>
+  <rect x="960" y="1275" width="420" height="170" class="img"/>
+  <text x="1170" y="1366" class="imglabel">Destination image placeholder</text>
+  <text x="980" y="1480" class="small red" letter-spacing="1">GREECE</text>
+  <text x="980" y="1510" class="h3">Greek Islands</text>
+  <text x="980" y="1538" class="small">Whitewashed streets and tranquil seas.</text>
+  <text x="980" y="1585" class="small espresso">From PKR 94,000</text>
+  <text x="1360" y="1585" class="small red" text-anchor="end">View →</text>
+
+  <!-- ===== Featured experiences ===== -->
+  <rect x="0" y="1634" width="1440" height="600" class="bg"/>
+  <text x="720" y="1694" class="kicker" text-anchor="middle">FEATURED EXPERIENCES</text>
+  <text x="720" y="1738" class="h2" text-anchor="middle">Stay, wellness, dining &amp; adventure</text>
+  <text x="720" y="1768" class="muted" text-anchor="middle">Curated experiences designed for solo travelers seeking relaxation, self-care, and mindful discovery.</text>
+
+  <!-- experience 1 -->
+  <rect x="60" y="1800" width="645" height="190" rx="6" class="card"/>
+  <rect x="60" y="1800" width="220" height="190" class="img"/>
+  <text x="170" y="1900" class="imglabel">Image</text>
+  <text x="305" y="1842" class="small red" letter-spacing="1">SPA</text>
+  <text x="305" y="1874" class="h3">Aromatherapy Massage</text>
+  <text x="305" y="1902" class="small">60 minutes of coastal calm in Spa Wing A.</text>
+  <text x="305" y="1958" class="serif" font-size="18" font-weight="600">PKR 4,500</text>
+
+  <!-- experience 2 -->
+  <rect x="735" y="1800" width="645" height="190" rx="6" class="card"/>
+  <rect x="735" y="1800" width="220" height="190" class="img"/>
+  <text x="845" y="1900" class="imglabel">Image</text>
+  <text x="980" y="1842" class="small red" letter-spacing="1">WELLNESS</text>
+  <text x="980" y="1874" class="h3">Sunrise Yoga Session</text>
+  <text x="980" y="1902" class="small">45 minutes on the Garden Terrace at dawn.</text>
+  <text x="980" y="1958" class="serif" font-size="18" font-weight="600">PKR 2,200</text>
+
+  <!-- experience 3 -->
+  <rect x="60" y="2010" width="645" height="190" rx="6" class="card"/>
+  <rect x="60" y="2010" width="220" height="190" class="img"/>
+  <text x="170" y="2110" class="imglabel">Image</text>
+  <text x="305" y="2052" class="small red" letter-spacing="1">DINING</text>
+  <text x="305" y="2084" class="h3">Wellness Dining Experience</text>
+  <text x="305" y="2112" class="small">Dinner at the Terrace Restaurant overlooking the sea.</text>
+  <text x="305" y="2168" class="serif" font-size="18" font-weight="600">PKR 3,800</text>
+
+  <!-- experience 4 -->
+  <rect x="735" y="2010" width="645" height="190" rx="6" class="card"/>
+  <rect x="735" y="2010" width="220" height="190" class="img"/>
+  <text x="845" y="2110" class="imglabel">Image</text>
+  <text x="980" y="2052" class="small red" letter-spacing="1">ACTIVITY</text>
+  <text x="980" y="2084" class="h3">Guided Nature Walk</text>
+  <text x="980" y="2112" class="small">2 hours along the Mountain Trail with a local guide.</text>
+  <text x="980" y="2168" class="serif" font-size="18" font-weight="600">PKR 1,500</text>
+
+  <!-- ===== Final CTA ===== -->
+  <rect x="0" y="2234" width="1440" height="240" class="mustard"/>
+  <text x="720" y="2312" class="serif red" font-size="42" font-style="italic" text-anchor="middle" font-weight="700">Your next story is out there.</text>
+  <text x="720" y="2348" class="body" text-anchor="middle">Start building your personalized wellness itinerary today.</text>
+  <rect x="520" y="2380" width="220" height="52" rx="8" class="btnprimary"/>
+  <text x="630" y="2413" class="btn btntext">Begin Your Journey →</text>
+  <rect x="760" y="2380" width="200" height="52" rx="8" class="outline"/>
+  <text x="860" y="2413" class="btn tomatotext">Plan Your Trip →</text>
+
+  <!-- ===== Footer ===== -->
+  <rect x="0" y="2474" width="1440" height="80" class="footer"/>
+  <text x="720" y="2512" class="footertext">© 2026 Voyager Wellness Travel — A summer somewhere.</text>
+  <text x="720" y="2536" class="footertext">Privacy        Terms        Contact</text>
+</svg>

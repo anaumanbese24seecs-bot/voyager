@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1040" width="1440" height="1040">
+  <title>Voyager Contact Page — Low-Fidelity Wireframe</title>
+  <defs>
+    <style>
+      .bg{fill:#F4EBDD;}
+      .card{fill:#FFFFFF;stroke:#D8CBB8;stroke-width:1;}
+      .img{fill:#D9D0C2;stroke:#C9BDA9;stroke-width:1;}
+      .imglabel{fill:#8C7F6E;font-family:Inter,Arial,sans-serif;font-size:13px;text-anchor:middle;}
+      .h2{font-family:'Playfair Display',Georgia,serif;font-size:34px;font-weight:700;fill:#342820;}
+      .h3{font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:700;fill:#342820;}
+      .serif{font-family:'Playfair Display',Georgia,serif;fill:#342820;}
+      .body{font-family:Inter,Arial,sans-serif;font-size:15px;fill:#342820;}
+      .label{font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:600;fill:#342820;}
+      .small{font-family:Inter,Arial,sans-serif;font-size:12px;fill:#9A8F80;}
+      .muted{font-family:Inter,Arial,sans-serif;font-size:14px;fill:#7A6E62;}
+      .kicker{font-family:'DM Serif Display',Georgia,serif;font-size:14px;font-weight:600;letter-spacing:2px;fill:#D94B3F;}
+      .btn{font-family:Inter,Arial,sans-serif;font-size:14px;font-weight:600;text-anchor:middle;}
+      .btntext{fill:#F4EBDD;}
+      .btnprimary{fill:#D94B3F;}
+      .mustard{fill:#D5A72E;}
+      .pill{fill:#FFFFFF;stroke:#D8CBB8;stroke-width:1;}
+      .pillactive{fill:#D94B3F;}
+      .pilltext{font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:500;fill:#342820;text-anchor:middle;}
+      .pilltextactive{fill:#F4EBDD;}
+      .footer{fill:#342820;}
+      .footertext{fill:#F4EBDD;font-family:Inter,Arial,sans-serif;font-size:13px;text-anchor:middle;}
+      .line{stroke:#D8CBB8;stroke-width:1;}
+      .field{fill:#F4EBDD;stroke:#D8CBB8;stroke-width:1;}
+      .red{fill:#D94B3F;}
+      .espresso{fill:#342820;}
+      .creamtext{fill:#F4EBDD;}
+      .mustardtext{fill:#D5A72E;}
+      .olivetext{fill:#777C53;}
+      .ambertext{fill:#8A6A12;}
+    </style>
+  </defs>
+
+  <rect width="1440" height="1040" class="bg"/>
+
+  <!-- ===== Navigation ===== -->
+  <rect x="0" y="0" width="1440" height="80" class="bg"/>
+  <line x1="0" y1="80" x2="1440" y2="80" class="line"/>
+  <text x="60" y="50" class="serif red" font-size="28" font-weight="700" letter-spacing="1">VOYAGER</text>
+
+  <rect x="400" y="24" width="82" height="34" rx="17" class="pill"/>
+  <text x="441" y="46" class="pilltext">HOME</text>
+  <rect x="492" y="24" width="150" height="34" rx="17" class="pill"/>
+  <text x="567" y="46" class="pilltext">Resort &amp; Spa</text>
+  <rect x="652" y="24" width="98" height="34" rx="17" class="pill"/>
+  <text x="701" y="46" class="pilltext">Itinerary</text>
+  <rect x="760" y="24" width="98" height="34" rx="17" class="pillactive"/>
+  <text x="809" y="46" class="pilltext pilltextactive">Contact</text>
+  <rect x="1130" y="22" width="250" height="38" rx="19" class="mustard"/>
+  <text x="1255" y="46" class="pilltext">SIGN UP / LOG IN</text>
+
+  <!-- ===== Contact layout ===== -->
+  <!-- Contact form -->
+  <rect x="60" y="160" width="900" height="720" rx="6" class="card"/>
+  <text x="100" y="216" class="h2">Get in Touch</text>
+
+  <!-- Full name -->
+  <text x="100" y="260" class="label">Full Name</text>
+  <rect x="100" y="274" width="820" height="48" rx="6" class="field"/>
+  <text x="120" y="304" class="small">John Doe</text>
+
+  <!-- Email -->
+  <text x="100" y="356" class="label">Email Address</text>
+  <rect x="100" y="370" width="820" height="48" rx="6" class="field"/>
+  <text x="120" y="400" class="small">john@example.com</text>
+
+  <!-- Phone / WhatsApp -->
+  <text x="100" y="452" class="label">Phone / WhatsApp</text>
+  <rect x="100" y="466" width="820" height="48" rx="6" class="field"/>
+  <text x="120" y="496" class="small">+92 300 0000000</text>
+
+  <!-- Subject -->
+  <text x="100" y="548" class="label">Subject</text>
+  <rect x="100" y="562" width="820" height="48" rx="6" class="field"/>
+  <text x="120" y="592" class="small">Itinerary question</text>
+
+  <!-- Message -->
+  <text x="100" y="644" class="label">Message</text>
+  <rect x="100" y="658" width="820" height="120" rx="6" class="field"/>
+  <text x="120" y="688" class="small">Type your message here...</text>
+
+  <!-- Submit -->
+  <rect x="100" y="798" width="820" height="54" rx="6" class="btnprimary"/>
+  <text x="510" y="832" class="btn btntext">Send Message →</text>
+
+  <!-- Contact information -->
+  <rect x="1020" y="160" width="360" height="560" rx="6" class="card"/>
+  <text x="1045" y="216" class="h3">Contact Information</text>
+  <text x="1045" y="262" class="body">•   Resort Road, Islamabad, Pakistan</text>
+  <text x="1045" y="302" class="body">@   contact@voyager.example</text>
+  <text x="1045" y="342" class="body">☎   +92 51 000 0000</text>
+
+  <!-- Map -->
+  <rect x="1045" y="380" width="310" height="300" rx="6" class="img"/>
+  <text x="1200" y="535" class="imglabel">Resort location map</text>
+
+  <!-- ===== Footer ===== -->
+  <rect x="0" y="960" width="1440" height="80" class="footer"/>
+  <text x="720" y="998" class="footertext">© 2026 Voyager Wellness Travel — A summer somewhere.</text>
+  <text x="720" y="1022" class="footertext">Privacy        Terms        Contact</text>
+</svg>

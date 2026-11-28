@@ -1,0 +1,66 @@
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+
+const alertChannelsSchema = new mongoose.Schema(
+  {
+    inApp: { type: Boolean, default: true },
+    calendar: { type: Boolean, default: true },
+    whatsapp: { type: Boolean, default: false },
+    email: { type: Boolean, default: true },
+  },
+  { _id: false }
+);
+
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: [true, 'Name is required'], trim: true, maxlength: 80 },
+    email: {
+      type: String,
+      required: [true, 'Email is required'],
+      unique: true,
+      lowercase: true,
+      trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please provide a valid email address'],
+    },
+    passwordHash: { type: String, required: true, select: false },
+    phone: { type: String, trim: true, default: '' },
+    whatsappNumber: { type: String, trim: true, default: '' },
+    role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
+    avatar: { type: String, default: '' },
+    bio: { type: String, default: '', maxlength: 500 },
+    travelPreferences: {
+      interests: { type: [String], default: [] },
+      dietary: { type: [String], default: [] },
+      travelStyle: { type: String, default: 'slow' },
+      wellnessGoals: { type: [String], default: [] },
+      alertChannels: { type: alertChannelsSchema, default: () => ({}) },
+    },
+    notificationPreferences: {
+      bookingReminders: { type: Boolean, default: true },
+      itineraryReminders: { type: Boolean, default: true },
+      departureReminders: { type: Boolean, default: true },
+      marketing: { type: Boolean, default: false },
+    },
+    savedPlaces: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Place' }],
+    isActive: { type: Boolean, default: true },
+    lastLoginAt: { type: Date },
+  },
+  { timestamps: true }
+);
+
+userSchema.methods.setPassword = async function setPassword(password) {
+  this.passwordHash = await bcrypt.hash(password, 12);
+  return this.passwordHash;
+};
+
+userSchema.methods.comparePassword = function comparePassword(password) {
+  return bcrypt.compare(password, this.passwordHash);
+};
+
+userSchema.methods.toSafeJSON = function toSafeJSON() {
+  const obj = this.toObject();
+  delete obj.passwordHash;
+  return obj;
+};
+
+export default mongoose.model('User', userSchema);
