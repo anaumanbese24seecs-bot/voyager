@@ -13,4 +13,8 @@ const contactMessageSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Admin inbox: newest messages first, optionally filtered by status.
+contactMessageSchema.index({ createdAt: -1 });
+contactMessageSchema.index({ status: 1, createdAt: -1 });
+
 export default mongoose.model('ContactMessage', contactMessageSchema);

@@ -26,4 +26,7 @@ const reviewSchema = new mongoose.Schema(
 
 reviewSchema.index({ user: 1, targetType: 1, target: 1 }, { unique: true });
 
+// Lists the visible reviews for one resort/service/place, newest first.
+reviewSchema.index({ targetType: 1, target: 1, isVisible: 1, createdAt: -1 });
+
 export default mongoose.model('Review', reviewSchema);

@@ -52,4 +52,7 @@ const placeSchema = new mongoose.Schema(
 placeSchema.index({ name: 'text', address: 'text', description: 'text' });
 placeSchema.index({ source: 1, externalId: 1 });
 
+// Finds an already-saved OpenStreetMap place by its external id.
+placeSchema.index({ externalId: 1 });
+
 export default mongoose.model('Place', placeSchema);

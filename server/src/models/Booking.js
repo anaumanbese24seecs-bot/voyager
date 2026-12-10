@@ -55,4 +55,7 @@ const bookingSchema = new mongoose.Schema(
 bookingSchema.index({ serviceModel: 1, service: 1, date: 1, startTime: 1, status: 1 });
 bookingSchema.index({ user: 1, date: 1 });
 
+// Admin booking list, newest first.
+bookingSchema.index({ createdAt: -1 });
+
 export default mongoose.model('Booking', bookingSchema);

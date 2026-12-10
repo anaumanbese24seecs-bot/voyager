@@ -36,4 +36,7 @@ const notificationSchema = new mongoose.Schema(
 
 notificationSchema.index({ user: 1, scheduledFor: -1 });
 
+// Unread count and mark-as-read for one user.
+notificationSchema.index({ user: 1, readAt: 1 });
+
 export default mongoose.model('Notification', notificationSchema);
