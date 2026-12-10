@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
 
+// Booking code copies these straight into Booking.startTime/endTime, which must be HH:MM.
+const TIME = [/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be HH:MM'];
+
 const resortSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 140 },
@@ -18,8 +21,8 @@ const resortSchema = new mongoose.Schema(
     currency: { type: String, default: 'PKR' },
     roomsAvailable: { type: Number, default: 10, min: 0 },
     maxGuests: { type: Number, default: 2, min: 1 },
-    checkInTime: { type: String, default: '14:00' },
-    checkOutTime: { type: String, default: '11:00' },
+    checkInTime: { type: String, default: '14:00', match: TIME },
+    checkOutTime: { type: String, default: '11:00', match: TIME },
     featured: { type: Boolean, default: false, index: true },
     published: { type: Boolean, default: true, index: true },
     ratingAverage: { type: Number, default: 0, min: 0, max: 5 },
