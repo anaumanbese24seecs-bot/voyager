@@ -45,7 +45,17 @@ const userSchema = new mongoose.Schema(
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+    // Never send the password hash in JSON, even if a route returns a user loaded with +passwordHash.
+    // toObject() is unchanged, so toSafeJSON() and the password methods keep working as before.
+    toJSON: {
+      transform(doc, ret) {
+        delete ret.passwordHash;
+        return ret;
+      },
+    },
+  }
 );
 
 userSchema.methods.setPassword = async function setPassword(password) {
