@@ -6,7 +6,8 @@ const itineraryItemSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     date: { type: Date, required: true, index: true },
     startTime: { type: String, required: true, match: [/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be HH:MM'] },
-    endTime: { type: String, default: '' },
+    // Optional; may be earlier than startTime when an item runs past midnight.
+    endTime: { type: String, default: '', match: [/^$|^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be HH:MM'] },
     title: { type: String, required: true, trim: true, maxlength: 180 },
     type: {
       type: String,

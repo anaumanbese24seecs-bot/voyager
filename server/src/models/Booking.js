@@ -1,5 +1,8 @@
 import mongoose from 'mongoose';
 
+// Optional HH:MM (24-hour) time. Empty string means "not set".
+const OPTIONAL_TIME = [/^$|^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be HH:MM'];
+
 const bookingSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -16,9 +19,20 @@ const bookingSchema = new mongoose.Schema(
     serviceName: { type: String, required: true, trim: true },
     destination: { type: mongoose.Schema.Types.ObjectId, ref: 'Destination' },
     date: { type: Date, required: true, index: true },
-    endDate: { type: Date },
-    startTime: { type: String, default: '', match: [/^$|^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be HH:MM'] },
-    endTime: { type: String, default: '' },
+    endDate: {
+      type: Date,
+      validate: {
+        // Only checked on document save; `this` is the booking there. Query updates skip it.
+        validator(value) {
+          if (!value || !(this instanceof mongoose.Document) || !this.date) return true;
+          return value >= this.date;
+        },
+        message: 'The end date cannot be before the booking date.',
+      },
+    },
+    // endTime may be earlier than startTime: resort stays run 14:00 to 11:00 and times wrap past midnight.
+    startTime: { type: String, default: '', match: OPTIONAL_TIME },
+    endTime: { type: String, default: '', match: OPTIONAL_TIME },
     guests: { type: Number, default: 1, min: 1, max: 20 },
     totalCost: { type: Number, default: 0, min: 0 },
     currency: { type: String, default: 'PKR' },
