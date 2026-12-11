@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voyager - CS344 Assignment 3 Report</title>
+<style>
+  :root {
+    --ink: #2b2923;
+    --muted: #5c574c;
+    --olive: #62673f;
+    --tomato: #b93a2f;
+    --blue: #416478;
+    --cream: #f7f3ec;
+    --line: #d8d1c2;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; color: var(--ink); }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 8.8pt; line-height: 1.38; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--ink); margin: 0; }
+  h2 { font-size: 14pt; color: var(--olive); margin: 0 0 2mm; padding-bottom: 1.2mm; border-bottom: 0.5mm solid var(--olive); }
+  h3 { font-size: 9.8pt; margin: 2.4mm 0 1mm; color: var(--blue); }
+  p { margin: 0 0 1.8mm; }
+  ul { margin: 0 0 1.8mm; padding-left: 4mm; }
+  li { margin-bottom: 0.8mm; }
+  a { color: var(--blue); text-decoration: none; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; background: #f1ece2; padding: 0 0.8mm; border-radius: 0.6mm; }
+  .page { width: 210mm; height: 297mm; padding: 11mm 13mm 9mm; page-break-after: always; position: relative; overflow: hidden; background: #fff; }
+  .page:last-child { page-break-after: auto; }
+  .footer { position: absolute; left: 13mm; right: 13mm; bottom: 5mm; display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--muted); border-top: 0.2mm solid var(--line); padding-top: 1.2mm; }
+  .masthead { display: flex; justify-content: space-between; gap: 6mm; border-bottom: 1.4mm solid var(--tomato); padding-bottom: 3mm; margin-bottom: 4mm; }
+  .masthead h1 { font-size: 24pt; letter-spacing: -0.2pt; }
+  .masthead .sub { font-size: 9.5pt; color: var(--olive); font-weight: 600; margin-top: 1mm; }
+  .masthead .meta { text-align: right; font-size: 7.8pt; color: var(--muted); line-height: 1.55; white-space: nowrap; }
+  .kicker { font-size: 7.2pt; letter-spacing: 1.4pt; text-transform: uppercase; color: var(--tomato); font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+  .cols-38 { display: grid; grid-template-columns: 38% 1fr; gap: 6mm; }
+  .callout { background: var(--cream); border-left: 1mm solid var(--olive); padding: 2.5mm 3mm; margin: 2mm 0; }
+  .callout.warn { border-left-color: var(--tomato); }
+  .small { font-size: 7.6pt; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 7.3pt; line-height: 1.28; }
+  th { background: var(--olive); color: #fff; text-align: left; padding: 1.2mm 1.4mm; font-weight: 600; font-size: 7.2pt; }
+  td { padding: 1.05mm 1.4mm; border-bottom: 0.2mm solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #faf8f3; }
+  td.id { font-weight: 700; color: var(--olive); white-space: nowrap; }
+  .tag { display: inline-block; font-size: 6.3pt; font-weight: 700; padding: 0.3mm 1.1mm; border-radius: 0.8mm; color: #fff; background: var(--olive); }
+  .tag.gate { background: var(--blue); }
+  .tag.part { background: var(--tomato); }
+  .sheet { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2mm 2.4mm; margin-top: 3mm; }
+  .sheet.mobile { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.6mm 1.8mm; }
+  .shot { margin: 0; min-width: 0; }
+  .shot img { width: 100%; height: 23.5mm; object-fit: cover; object-position: top center; border: 0.25mm solid #cfc7b8; border-radius: 0.8mm; background: #efe9dd; display: block; }
+  .sheet.mobile .shot img { height: 38mm; }
+  .shot figcaption { font-size: 6.1pt; color: var(--muted); line-height: 1.16; margin-top: 0.6mm; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .shot figcaption b { color: var(--ink); font-weight: 600; }
+  .diagram { width: 100%; height: auto; display: block; border: 0.25mm solid var(--line); border-radius: 1mm; background: #fff; }
+  .featuregrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm 2.4mm; }
+  .featuregrid .shot img { height: 24mm; }
+  .flex { display: flex; gap: 5mm; align-items: flex-start; }
+  .grow { flex: 1; }
+  .repo { font-size: 7.4pt; word-break: break-all; }
+  .num { font-family: Georgia, serif; font-size: 10pt; color: var(--tomato); font-weight: 700; }
+  .tight td, .tight th { padding: 0.85mm 1.2mm; }
+  .avoid-break { break-inside: avoid; }
+  .page.dense { font-size: 7.85pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<section class="page">
+  <div class="masthead">
+    <div>
+      <div class="kicker">CS344 Web Engineering · Assignment 3</div>
+      <h1>Voyager</h1>
+      <div class="sub">A wellness-travel planner — from SRS and prototype to a working MERN application</div>
+    </div>
+    <div class="meta">
+      <strong>Amina Nauman · Mahnoor Amjad · Rabia Ashfaq (Lead)</strong><br>
+      11 December 2026<br>
+      <span class="repo">github.com/anaumanbese24seecs-bot/voyager</span><br>
+      Implementation report · 6 pages
+    </div>
+  </div>
+
+  <h2>1. Project recap and refinements</h2>
+  <div class="cols">
+    <div>
+      <h3>Concept</h3>
+      <p>Voyager is a solo wellness-travel planner for Pakistan and nearby destinations. It combines editorial discovery (destinations, resorts, spa services, activities and guides), a day-by-day trip dashboard with budget and weather, booking requests, map-based nearby discovery, multi-channel reminders, review gating and an administrator dashboard. The final interface is Rabia's retro-coastal refinement of the Assignment 2 identity — cream paper surfaces, tomato, olive and slate-blue accents, editorial serif display type, postcard imagery and restrained motion — with the existing authentication, trip, booking and admin workflows connected underneath.</p>
+
+      <h3>Changes since Assignment 2</h3>
+      <ul>
+        <li><strong>Static prototype → persistent application.</strong> The Assignment 2 click-through screens are now React routes backed by an Express REST API and MongoDB. Authentication, trips, itinerary items, bookings, reviews, notifications and admin data survive a reload.</li>
+        <li><strong>Real integrations with honest fallbacks.</strong> Open-Meteo supplies weather, OSRM supplies route estimates, Overpass/Nominatim supply nearby places, and optional TomTom and Meta WhatsApp adapters activate only when credentials exist.</li>
+        <li><strong>New interaction surfaces.</strong> My Voyages, Trip Planner, Bookings, Notifications, Profile controls and Admin expose the server features; the redesign is a presentation layer over the same APIs and protected routes.</li>
+        <li><strong>Three parallel branches integrated.</strong> Amina's backend and frontend integration, Mahnoor's database and security hardening, and Rabia's UI redesign were merged into <code>main</code>; merge conflicts in the seed/model and shared CSS files were resolved before final testing.</li>
+        <li><strong>Five verified refinement fixes</strong> (Section 4): multi-channel reminders, traffic/weather departure recalculation, gated trip/service reviews, a profile-level budget preference, and idempotent booking-to-itinerary attachment.</li>
+        <li><strong>Accessibility and responsiveness.</strong> Skip link, visible focus, labelled controls, semantic landmarks and a contrast-safe palette adjustment; verified at 1440, 768 and 390 px.</li>
+      </ul>
+
+      <h3>Why these SRS requirements</h3>
+      <p>The twelve functional requirements form one coherent journey: discover → plan → book → budget → remember → review. They also exercise the full stack the assignment asks for — CRUD, aggregation, authentication, authorization, third-party APIs, file generation and background work. No requirement was dropped.</p>
+    </div>
+
+    <div>
+      <table class="tight">
+        <thead><tr><th style="width:12%">ID</th><th style="width:56%">Implemented requirement</th><th style="width:32%">Reason (one line)</th></tr></thead>
+        <tbody>
+          <tr><td class="id">FR1</td><td>Public discovery pages and read APIs</td><td>Guests must browse before registering.</td></tr>
+          <tr><td class="id">FR2</td><td>Accounts, profile, preferences, alert channels, budget preference</td><td>Personalisation and secure ownership of data.</td></tr>
+          <tr><td class="id">FR3</td><td>Trip CRUD with a day timeline, weather and calendar export</td><td>The itinerary is the product's core object.</td></tr>
+          <tr><td class="id">FR4</td><td>Availability-checked bookings that create one linked itinerary item</td><td>Connects discovery to the plan without payment.</td></tr>
+          <tr><td class="id">FR5</td><td>External booking log with provider, reference and URL</td><td>Third-party sites expose no sync API.</td></tr>
+          <tr><td class="id">FR6</td><td>Map discovery with budget, diet, rating and distance filters</td><td>Travellers need nearby, practical choices.</td></tr>
+          <tr><td class="id">FR7</td><td>Server-side budget aggregation by category</td><td>Spending must be computed from stored data, not guessed.</td></tr>
+          <tr><td class="id">FR8</td><td>In-app, calendar, browser-push and optional WhatsApp reminders</td><td>The SRS requires user-chosen reminder channels.</td></tr>
+          <tr><td class="id">FR9</td><td>Weather/traffic departure recalculation with change alerts</td><td>Leave times must react to real conditions.</td></tr>
+          <tr><td class="id">FR10</td><td>Reviews for services and completed trips, with rating recalculation</td><td>Feedback must be tied to real completed bookings.</td></tr>
+          <tr><td class="id">FR11</td><td>Admin CRUD, bookings, users, reviews and contact inbox</td><td>Content and operations need an owner interface.</td></tr>
+          <tr><td class="id">FR12</td><td>Add, edit, cancel and remove itinerary items with confirmation</td><td>Plans change and must stay consistent.</td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top:1.6mm"><span class="tag">Implemented</span> all 12 requirements. <span class="tag gate">Credential-gated</span> WhatsApp delivery (FR8) and TomTom live traffic (FR9) activate when keys are supplied. <span class="tag part">Future work</span> payments and partner booking sync.</p>
+
+      <h3>Future work (explicitly out of scope)</h3>
+      <ul class="small" style="font-size:7.3pt">
+        <li>Online payments — bookings are requests, as specified.</li>
+        <li>Third-party booking sync — no partner API exists.</li>
+        <li>Email delivery — no SMTP provider; channel marked skipped.</li>
+        <li>Meta-approved WhatsApp template, TomTom production key, queue worker.</li>
+        <li>Automated axe/Lighthouse audits and client code-splitting.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:2mm; font-size:7.6pt">
+    <strong>Deployment status and limitations.</strong> Runs locally with the setup in <code>README.md</code>; no public host or production credentials are configured. A public demo needs HTTPS, a hosted MongoDB URI and optional TomTom/Meta/VAPID keys; gated paths are reported honestly, never simulated.
+  </div>
+
+  <div class="footer"><span>Voyager · CS344 Assignment 3</span><span>Page 1 of 6</span></div>
+</section>
+
+<!-- ============================ PAGE 2 ============================ -->
+<section class="page">
+  <h2>2. Technology stack</h2>
+  <table class="tight">
+    <thead><tr><th style="width:21%">Layer / library</th><th style="width:34%">Used for</th><th>Justification</th></tr></thead>
+    <tbody>
+      <tr><td><strong>React 18 + Vite 6</strong></td><td>Component UI, routing shell, fast dev/build</td><td>Keeps the Assignment 2 component design and imagery; Vite gives instant HMR and a small production build.</td></tr>
+      <tr><td><strong>React Router 6 + Context API</strong></td><td>28 page routes plus legacy redirects, auth state, toasts</td><td>Client-side navigation matches the clickable prototype; Context avoids prop drilling without another dependency.</td></tr>
+      <tr><td><strong>Axios</strong></td><td>JSON requests, JWT header, error normalisation</td><td>Interceptors attach the token once and surface API messages consistently.</td></tr>
+      <tr><td><strong>External CSS</strong> (<code>index.css</code>, <code>extension.css</code>, <code>voyages.css</code>)</td><td>Design system, layout, responsive rules</td><td>Preserves the Voyager palette and typography while adding the redesigned editorial layout; no CSS framework rewrite of the prototype.</td></tr>
+      <tr><td><strong>Node.js 24 + Express 4</strong></td><td>REST API, middleware, static exports</td><td>Same language on both tiers; middleware cleanly separates auth, validation and errors.</td></tr>
+      <tr><td><strong>MongoDB 8 + Mongoose 8</strong></td><td>15 collections, references, aggregation</td><td>Nested preferences and itinerary documents map naturally; <code>$group</code> computes budget totals in the database.</td></tr>
+      <tr><td><strong>JWT + bcryptjs</strong></td><td>Sessions and password hashing</td><td>Stateless API auth; passwords are never stored in plain text.</td></tr>
+      <tr><td><strong>express-validator + central error handler</strong></td><td>Input validation, 4xx/5xx JSON</td><td>Every write endpoint validates before persistence and returns a consistent error shape.</td></tr>
+      <tr><td><strong>Leaflet + OpenStreetMap tiles</strong></td><td>Nearby map and place markers</td><td>Free, open map stack with no key requirement.</td></tr>
+      <tr><td><strong>web-push + VAPID + service worker</strong></td><td>Browser push, notification click handling</td><td>Standards-based push; the service worker is served from <code>/sw.js</code> and subscriptions are stored per device.</td></tr>
+      <tr><td><strong>Open-Meteo · OSRM · TomTom · Overpass/Nominatim · Meta Graph API</strong></td><td>Weather, route estimates, optional live traffic, places, optional WhatsApp</td><td>Free defaults with explicit fallbacks; paid/credentialed providers are adapters, never hidden assumptions.</td></tr>
+      <tr><td><strong>Playwright-core + Chrome, Node test scripts</strong></td><td>Real screenshots and API acceptance/smoke tests</td><td>Capture the running application and verify HTTP/database behaviour rather than mocking it.</td></tr>
+      <tr><td><strong>Git + GitHub</strong></td><td>Shared repository, three feature branches and merge history</td><td>Required for collaboration evidence; branch ownership and merge results are documented in Section 5.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="cols" style="margin-top:4mm">
+    <div>
+      <h3>How the tiers connect</h3>
+      <img class="diagram" src="../diagrams/architecture-compact.png" alt="Voyager architecture: React client, Express API, domain services, MongoDB and optional external providers">
+      <p class="small" style="margin-top:1.2mm">Figure 1 — Request path from React through Express to MongoDB, with optional providers isolated behind service adapters.</p>
+    </div>
+    <div>
+      <h2 style="font-size:12.5pt">3. Front-end implementation</h2>
+      <p>All 28 page routes plus two legacy redirects and a 404 are implemented. The desktop and mobile captures on pages 3–4 are actual screenshots of the running application.</p>
+      <ul style="font-size:8.4pt">
+        <li><strong>Semantic HTML5:</strong> <code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code>, <code>article</code> and <code>footer</code> landmarks; labelled inputs; descriptive alt text; one <code>h1</code> per page.</li>
+        <li><strong>Consistent navigation:</strong> one layout component supplies the header, mobile menu, footer and user menu on every route; the admin link only appears for administrators.</li>
+        <li><strong>Responsive:</strong> fluid grids, <code>clamp()</code> typography and collapsing navigation. Tested at 1440×900, 768×1024 and 390×844 with no horizontal overflow or console errors in 62 UI captures.</li>
+        <li><strong>Accessibility:</strong> skip link, <code>:focus-visible</code> outlines, keyboard-operable dialogs and AA-checked contrast for the tomato/olive/blue palette.</li>
+        <li><strong>Final visual layer:</strong> Rabia's Figma Make export introduces the Voyager Atlas destination discovery, postcard compositions, editorially sized serif headings and the My Voyages / Trip Planner dashboard. The design brief and integration scope are recorded in <code>Voyager_Frontend_UI_Backend_Handoff.docx</code>.</li>
+        <li><strong>Fidelity and deviations:</strong> the palette, logo, photography and navigation language continue the Assignment 2 identity, but the final layouts are a deliberate editorial refinement rather than pixel-for-pixel copies of the wireframes. The redesign is documented as the approved deviation; existing APIs, authentication, protected routes and booking/trip logic were preserved and reconnected.</li>
+        <li><strong>States:</strong> data views have loading, empty and error states; writes show toast confirmations.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer"><span>Voyager · CS344 Assignment 3</span><span>Page 2 of 6</span></div>
+</section>
+
+<!-- ============================ PAGE 3 ============================ -->
+<section class="page">
+  <h2>3. Front-end implementation — desktop screenshots</h2>
+  <p class="small" style="margin-top:-1mm">Actual captures at 1440×900 from <code>http://localhost:5173</code>, full-page height, after a fresh seed. All 28 pages and the 404 are shown; the four tablet captures follow on page 4.</p>
+  <div class="sheet">
+    <figure class="shot"><img src="../screenshots/home-desktop.jpg" alt="Home on desktop"><figcaption><b>Home</b> — coastal hero and discovery</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/about-desktop.jpg" alt="About on desktop"><figcaption><b>About</b> — concept and team</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/destinations-desktop.jpg" alt="Destinations on desktop"><figcaption><b>Destinations</b> — Atlas discovery and filters</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/destination-detail-desktop.jpg" alt="Destination detail on desktop"><figcaption><b>Destination detail</b> — editorial destination page</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/resorts-desktop.jpg" alt="Resorts on desktop"><figcaption><b>Resorts</b> — stays listing</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/resort-detail-desktop.jpg" alt="Resort detail on desktop"><figcaption><b>Resort detail</b> — rooms and booking</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/resort-spa-desktop.jpg" alt="Resort &amp; Spa on desktop"><figcaption><b>Resort &amp; Spa</b> — combined landing</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/spa-desktop.jpg" alt="Spa &amp; Wellness on desktop"><figcaption><b>Spa &amp; Wellness</b> — treatments</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/spa-detail-desktop.jpg" alt="Spa detail on desktop"><figcaption><b>Spa detail</b> — slots and booking</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/activities-desktop.jpg" alt="Activities on desktop"><figcaption><b>Activities</b> — categories and filters</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/activity-detail-desktop.jpg" alt="Activity detail on desktop"><figcaption><b>Activity detail</b> — includes and slots</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/guides-desktop.jpg" alt="Guides on desktop"><figcaption><b>Guides</b> — editorial journal</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/guide-detail-desktop.jpg" alt="Guide detail on desktop"><figcaption><b>Guide detail</b> — long-form article</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/explore-nearby-desktop.jpg" alt="Explore Nearby on desktop"><figcaption><b>Explore Nearby</b> — map and filters</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/contact-desktop.jpg" alt="Contact on desktop"><figcaption><b>Contact</b> — persisted form</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/login-desktop.jpg" alt="Log in on desktop"><figcaption><b>Log in</b> — JWT session</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/register-desktop.jpg" alt="Register on desktop"><figcaption><b>Register</b> — validation</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/forgot-password-desktop.jpg" alt="Forgot password on desktop"><figcaption><b>Forgot password</b> — recovery form</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/privacy-desktop.jpg" alt="Privacy on desktop"><figcaption><b>Privacy</b> — legal copy</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/terms-desktop.jpg" alt="Terms on desktop"><figcaption><b>Terms</b> — legal copy</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/trips-desktop.jpg" alt="My Voyages on desktop"><figcaption><b>My Voyages</b> — saved journeys</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/create-trip-desktop.jpg" alt="Create Trip on desktop"><figcaption><b>Create Trip</b> — new voyage form</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/trip-dashboard-desktop.jpg" alt="Trip Planner on desktop"><figcaption><b>Trip Planner</b> — timeline, weather, budget</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/trip-completed-desktop.jpg" alt="Completed trip on desktop"><figcaption><b>Completed trip</b> — review eligibility</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/bookings-desktop.jpg" alt="Bookings on desktop"><figcaption><b>Bookings</b> — linked itinerary status</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/notifications-desktop.jpg" alt="Notifications on desktop"><figcaption><b>Notifications</b> — channel delivery states</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/profile-desktop.jpg" alt="Profile on desktop"><figcaption><b>Profile</b> — budget and push controls</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/admin-desktop.jpg" alt="Admin on desktop"><figcaption><b>Admin</b> — statistics and CRUD</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/not-found-desktop.jpg" alt="404 on desktop"><figcaption><b>404</b> — recovery link</figcaption></figure>
+  </div>
+
+  <div class="footer"><span>Voyager · CS344 Assignment 3</span><span>Page 3 of 6</span></div>
+</section>
+
+<!-- ============================ PAGE 4 ============================ -->
+<section class="page">
+  <h2>3. Front-end implementation — mobile and tablet screenshots</h2>
+  <p class="small" style="margin-top:-1mm">Actual captures at 390×844 (mobile, first 29) and 768×1024 (tablet, last 4). Navigation collapses, grids stack and dialogs remain usable.</p>
+  <div class="sheet mobile">
+    <figure class="shot"><img src="../screenshots/home-mobile.jpg" alt="Home on mobile"><figcaption><b>Home</b> — coastal hero and discovery</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/about-mobile.jpg" alt="About on mobile"><figcaption><b>About</b> — concept and team</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/destinations-mobile.jpg" alt="Destinations on mobile"><figcaption><b>Destinations</b> — Atlas discovery and filters</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/destination-detail-mobile.jpg" alt="Destination detail on mobile"><figcaption><b>Destination detail</b> — editorial destination page</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/resorts-mobile.jpg" alt="Resorts on mobile"><figcaption><b>Resorts</b> — stays listing</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/resort-detail-mobile.jpg" alt="Resort detail on mobile"><figcaption><b>Resort detail</b> — rooms and booking</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/resort-spa-mobile.jpg" alt="Resort &amp; Spa on mobile"><figcaption><b>Resort &amp; Spa</b> — combined landing</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/spa-mobile.jpg" alt="Spa &amp; Wellness on mobile"><figcaption><b>Spa &amp; Wellness</b> — treatments</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/spa-detail-mobile.jpg" alt="Spa detail on mobile"><figcaption><b>Spa detail</b> — slots and booking</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/activities-mobile.jpg" alt="Activities on mobile"><figcaption><b>Activities</b> — categories and filters</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/activity-detail-mobile.jpg" alt="Activity detail on mobile"><figcaption><b>Activity detail</b> — includes and slots</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/guides-mobile.jpg" alt="Guides on mobile"><figcaption><b>Guides</b> — editorial journal</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/guide-detail-mobile.jpg" alt="Guide detail on mobile"><figcaption><b>Guide detail</b> — long-form article</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/explore-nearby-mobile.jpg" alt="Explore Nearby on mobile"><figcaption><b>Explore Nearby</b> — map and filters</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/contact-mobile.jpg" alt="Contact on mobile"><figcaption><b>Contact</b> — persisted form</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/login-mobile.jpg" alt="Log in on mobile"><figcaption><b>Log in</b> — JWT session</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/register-mobile.jpg" alt="Register on mobile"><figcaption><b>Register</b> — validation</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/forgot-password-mobile.jpg" alt="Forgot password on mobile"><figcaption><b>Forgot password</b> — recovery form</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/privacy-mobile.jpg" alt="Privacy on mobile"><figcaption><b>Privacy</b> — legal copy</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/terms-mobile.jpg" alt="Terms on mobile"><figcaption><b>Terms</b> — legal copy</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/trips-mobile.jpg" alt="My Voyages on mobile"><figcaption><b>My Voyages</b> — saved journeys</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/create-trip-mobile.jpg" alt="Create Trip on mobile"><figcaption><b>Create Trip</b> — new voyage form</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/trip-dashboard-mobile.jpg" alt="Trip Planner on mobile"><figcaption><b>Trip Planner</b> — timeline, weather, budget</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/trip-completed-mobile.jpg" alt="Completed trip on mobile"><figcaption><b>Completed trip</b> — review eligibility</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/bookings-mobile.jpg" alt="Bookings on mobile"><figcaption><b>Bookings</b> — linked itinerary status</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/notifications-mobile.jpg" alt="Notifications on mobile"><figcaption><b>Notifications</b> — channel delivery states</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/profile-mobile.jpg" alt="Profile on mobile"><figcaption><b>Profile</b> — budget and push controls</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/admin-mobile.jpg" alt="Admin on mobile"><figcaption><b>Admin</b> — statistics and CRUD</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/not-found-mobile.jpg" alt="404 on mobile"><figcaption><b>404</b> — recovery link</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/home-tablet.jpg" alt="Tablet · Home on tablet"><figcaption><b>Tablet · Home</b> — adaptive layout</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/destinations-tablet.jpg" alt="Tablet · Destinations on tablet"><figcaption><b>Tablet · Destinations</b> — adaptive layout</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/trip-dashboard-tablet.jpg" alt="Tablet · Trip Planner on tablet"><figcaption><b>Tablet · Trip Planner</b> — adaptive layout</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/notifications-tablet.jpg" alt="Tablet · Notifications on tablet"><figcaption><b>Tablet · Notifications</b> — adaptive layout</figcaption></figure>
+  </div>
+
+  <div class="footer"><span>Voyager · CS344 Assignment 3</span><span>Page 4 of 6</span></div>
+</section>
+
+<!-- ============================ PAGE 5 ============================ -->
+<section class="page">
+  <h2>4. Dynamic functionality</h2>
+  <p style="margin-top:-1mm">Every feature below uses a server-side component and persistent MongoDB storage. The client sends JSON with a JWT; Express validates it, applies authorization, calls a controller and Mongoose, and returns <code>{ success, message, data }</code>. The React page then updates its state and shows a toast. Thirteen features are implemented; the table maps them to the SRS.</p>
+  <table class="tight">
+    <thead><tr><th style="width:17%">Feature</th><th style="width:9%">SRS</th><th>What it does and how data moves</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Authentication &amp; profile</strong></td><td>FR2</td><td>Register/login → bcrypt hash, JWT issued → <code>users</code>. <code>PUT /api/auth/me</code> validates and persists preferences, alert channels and <code>budgetPreference</code> (min ≤ max, else 422).</td></tr>
+      <tr><td><strong>Trips, itinerary &amp; budget</strong></td><td>FR3, FR7, FR12</td><td><code>/api/trips</code> checks ownership, then reads <code>trips</code>, <code>itineraryItems</code>, <code>bookings</code> and an aggregation over non-cancelled items grouped by <code>expenseCategory</code>. Add/edit/cancel writes items and returns the refreshed budget; <code>.ics</code> is generated server-side.</td></tr>
+      <tr><td><strong>Bookings</strong></td><td>FR4, FR5</td><td><code>POST /api/bookings</code> loads the service, checks slot/room availability, creates a <code>Booking</code> and idempotently attaches exactly one <code>ItineraryItem</code> (<code>booking.itineraryItem</code>). Cancellation and admin status changes propagate to the linked item.</td></tr>
+      <tr><td><strong>Nearby discovery</strong></td><td>FR6</td><td><code>GET /api/places/nearby</code> queries <code>places</code>, optionally enriches from Overpass/Nominatim, and returns clearly labelled demo records when external services fail. Saves write to <code>users.savedPlaces</code>.</td></tr>
+      <tr><td><strong>Multi-channel reminders</strong></td><td>FR8</td><td><code>POST /notifications/sync</code> builds reminders with deterministic <code>dedupeKey</code> values and upserts them. Channels start as honest states: in-app <em>sent</em>, calendar <em>ready</em>, push/WhatsApp <em>pending</em> only if configured, email <em>skipped</em>. A 60-second scheduler delivers and retries, recording attempts and failures.</td></tr>
+      <tr><td><strong>Departure recalculation</strong></td><td>FR9</td><td>Weather adds a 5/10/20-minute buffer. Routing uses TomTom with <code>traffic=true</code> when a key exists, otherwise OSRM labelled <code>osrm-route-estimate</code>. <code>departureEstimates</code> stores the previous/current <code>leaveAt</code>; a ≥5-minute move creates a <code>departure_change</code> notification.</td></tr>
+      <tr><td><strong>Gated reviews</strong></td><td>FR10</td><td><code>GET /reviews/eligibility</code> and <code>POST /reviews</code> enforce: trip owned and completed/ended; resort, spa or activity has a completed or past booking; destination/place open to authenticated users. A unique compound index blocks duplicates; rating aggregates update on write.</td></tr>
+      <tr><td><strong>Admin &amp; contact</strong></td><td>FR11, FR1</td><td><code>/api/admin/*</code> runs <code>protect</code> + <code>adminOnly</code> before CRUD across catalogue, bookings, users, reviews and the contact inbox. The public contact form persists to <code>contactMessages</code> and appears in that inbox.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:3mm">Database schema and relationships</h3>
+  <img class="diagram" src="../diagrams/er-conceptual.png" alt="Entity relationship diagram for the Voyager MongoDB schema">
+  <p class="small" style="margin:1.2mm 0 2mm">Figure 2 — Entity relationships across 15 collections. One-to-many: user→trips/bookings/reviews/notifications; destination→resorts/services/places/guides; trip→items/bookings/estimates/reviews. One-to-one: booking↔itinerary item. Polymorphic: <code>Review.target</code> and <code>Booking.service</code>.</p>
+  <table class="tight" style="font-size:7pt">
+    <thead><tr><th style="width:17%">Collection</th><th>Key fields and integrity rules</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td><code>_id, email</code> (unique)<code>, passwordHash, role, budgetPreference, travelPreferences, savedPlaces</code></td></tr>
+      <tr><td><code>trips</code></td><td><code>_id, user, destination, startDate, endDate, totalBudget, status</code></td></tr>
+      <tr><td><code>itineraryitems</code></td><td><code>_id, trip, booking, date, startTime, title, estimatedCost, expenseCategory, status</code>; index <code>(trip,date,startTime)</code></td></tr>
+      <tr><td><code>bookings</code></td><td><code>_id, user, trip, serviceModel/service</code> (polymorphic)<code>, type, date, totalCost, status, itineraryItem</code>; one item per booking</td></tr>
+      <tr><td><code>reviews</code></td><td><code>_id, user, targetType, target, rating, body</code>; unique <code>(user,targetType,target)</code></td></tr>
+      <tr><td><code>notifications</code></td><td><code>_id, user, type, scheduledFor, dedupeKey</code> (unique)<code>, channels[status,attempts,sentAt,detail], meta</code></td></tr>
+      <tr><td><code>departureestimates</code></td><td><code>_id, user, trip, itineraryItem, leaveAt, previousLeaveAt, routeMinutes, bufferMinutes, liveTraffic, source</code>; unique <code>(user,item)</code></td></tr>
+      <tr><td><code>pushsubscriptions</code></td><td><code>_id, user, endpoint</code> (unique)<code>, keys.p256dh, keys.auth, lastUsedAt</code>; expired endpoints removed on 404/410</td></tr>
+      <tr><td>catalogue</td><td><code>destinations, resorts, spaservices, activities, places, guides</code> share slug (unique), descriptions, pricing, coordinates and rating summaries; full fields in <code>docs/DATABASE-SCHEMA.md</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer"><span>Voyager · CS344 Assignment 3</span><span>Page 5 of 6</span></div>
+</section>
+
+<!-- ============================ PAGE 6 ============================ -->
+<section class="page dense">
+  <h2>4. Dynamic functionality — working screenshots</h2>
+  <div class="featuregrid" style="grid-template-columns:repeat(6,1fr)">
+    <figure class="shot"><img src="../screenshots/trip-dashboard-desktop.jpg" alt="Trip dashboard with timeline, weather and budget"><figcaption><b>Trips + budget</b> — FR3/FR7/FR12</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/explore-nearby-desktop.jpg" alt="Nearby map and place filters"><figcaption><b>Nearby map</b> — FR6</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/bookings-desktop.jpg" alt="Bookings with linked itinerary items"><figcaption><b>Bookings</b> — FR4/FR5</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/notifications-desktop.jpg" alt="Notification centre with channel statuses"><figcaption><b>Reminders + push</b> — FR8/FR9</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/trip-completed-desktop.jpg" alt="Completed trip with gated review form"><figcaption><b>Gated review</b> — FR10</figcaption></figure>
+    <figure class="shot"><img src="../screenshots/admin-desktop.jpg" alt="Admin dashboard and content management"><figcaption><b>Admin</b> — FR11</figcaption></figure>
+  </div>
+  <p class="small" style="margin:1mm 0 0">Profile controls (FR2) and contact persistence (FR1) are shown on pages 3–4; all feature screens are actual captures of the running application.</p>
+
+  <h2 style="margin-top:4mm">5. Version control and collaboration</h2>
+  <div class="flex">
+    <div style="width:58mm; flex:none">
+      <img class="diagram" src="../screenshots/github-contributors.jpg" alt="GitHub contributors page showing commits from Amina, Mahnoor and Rabia">
+      <p class="small" style="margin-top:1mm">Figure 3 — Actual GitHub contributors page, captured 11 December 2026: Amina 23 commits, Mahnoor 7, Rabia 2 (snapshot at capture), plus the initial commit under a separate identity.</p>
+    </div>
+    <div class="grow">
+      <p><strong>Repository:</strong> <span class="repo">https://github.com/anaumanbese24seecs-bot/voyager</span> (public, branch <code>main</code>).</p>
+      <p><strong>Verified history:</strong> four feature branches were pushed and merged into <code>main</code> with merge commits <code>e416c59</code> (amina-backend), <code>ee9a2ff</code> (amina-frontend), <code>a3dbf80</code> (mahnoor-database) and <code>5e79388</code> (ui-redesign). At the time of the contributor capture, Amina had 23 commits on the two Amina branches, Mahnoor 7 on the database branch and Rabia 2 on the redesign branch; the initial commit <code>d380db2</code> remains the common base.</p>
+      <div class="callout"><strong>Collaboration evidence present.</strong> Each member committed and pushed her own branch. The seed and shared CSS/route conflicts were resolved by combining both sides; the merged app was rebuilt and re-tested, and no conflict markers remain.</div>
+    </div>
+  </div>
+
+  <h2 style="margin-top:3mm; font-size:12.5pt">6. Contribution table</h2>
+  <table class="tight">
+    <thead><tr><th style="width:17%">Member</th><th style="width:35%">Responsibilities (SRS section 8)</th><th>Pages and features completed / verified evidence</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Amina Nauman</strong></td><td>Repository owner; maps, weather and traffic APIs; reminder engine (push, calendar, WhatsApp); client integration, tests and documentation.</td><td>23 commits at capture time across <code>amina-backend</code> (17) and <code>amina-frontend</code> (6), including the notification engine, browser push, scheduler, traffic/weather estimates, gated reviews, profile budget, booking/itinerary integrity, frontend A3 controls, acceptance suite and this report.</td></tr>
+      <tr><td><strong>Mahnoor Amjad</strong></td><td>Database design, connection resilience, schema validation, indexes, seed safety and server-side security.</td><td>7 commits on <code>mahnoor-database</code>: <code>ada17c7</code>, <code>97225b7</code>, <code>b14c5d8</code>, <code>f3187ca</code>, <code>7da6296</code>, <code>d0fb4f4</code>, <code>7aea60b</code> — covering connection handling, model validation, query indexes, password-hash serialisation, production seed guard and database documentation.</td></tr>
+      <tr><td><strong>Rabia Ashfaq</strong> (Lead)</td><td>UI/UX, visual identity, responsive editorial layouts, destination pages, itinerary dashboard visuals and wireframes.</td><td>2 commits on <code>ui-redesign</code>: <code>b3f759a</code> (Figma Make UI redesign) and <code>93780e6</code> (destination pages). The merged UI provides the Voyager Atlas, postcard homepage, auth screens and My Voyages / Trip Planner layouts; the handoff document records the intended backend integration scope.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:2.4mm; font-size:12.5pt">7. Challenges and lessons learned</h2>
+  <div class="cols">
+    <div>
+      <h3>1. Honest multi-channel reminders without providers</h3>
+      <p>Email and WhatsApp credentials were unavailable, and a “pending” chip was misleading. We designed per-channel states (<em>sent, ready, pending, skipped, failed</em>), a scheduler with retries and expiry cleanup, and a capability endpoint. The UI now says exactly what happened; WhatsApp is skipped without credentials and push reports a real failure when no device is subscribed.</p>
+      <h3>2. Traffic-aware departures without a traffic key</h3>
+      <p>OSRM returns road-network time, not congestion. We added a TomTom adapter with <code>traffic=true</code> for when a key exists, kept OSRM as an explicitly labelled estimate, and stored previous/current leave times. A 30-minute shift produced a real <code>departure_change</code> alert with the provider label and weather probability.</p>
+    </div>
+    <div>
+      <h3>3. Integrating three parallel branches</h3>
+      <p>The backend, database and redesigned UI arrived on separate branches. The seed/model merge conflicted where both sides cleared or extended collections, and the shared CSS/route files changed on both the A3 and redesign branches. We resolved the conflicts by combining the model lists and keeping both style and route additions, then reran the seed, acceptance suite and production build on the merged tree.</p>
+      <h3>Lessons</h3>
+      <ul>
+        <li>Treat third-party integrations as adapters with explicit degradation, not assumptions.</li>
+        <li>Enforce authorization and eligibility on the server; the UI is only a guide.</li>
+        <li>Merge feature branches early and verify the merged tree, not just each branch in isolation.</li>
+        <li>Verify observable HTTP/database outcomes. Final run: <strong>32/32 acceptance, 15/15 smoke, 0 console errors</strong> across 62 UI captures; details in <code>docs/TEST-RESULTS.md</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer"><span>Voyager · CS344 Assignment 3</span><span>Page 6 of 6</span></div>
+</section>
+
+</body>
+</html>
