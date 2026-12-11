@@ -1,10 +1,13 @@
 import mongoose from 'mongoose';
 
+// The "open now" check parses these as HH:MM. The free-text openingHours field (e.g. from OpenStreetMap) is not checked.
+const TIME = [/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be HH:MM'];
+
 const openingHoursSchema = new mongoose.Schema(
   {
     dayOfWeek: { type: Number, min: 0, max: 6, required: true },
-    opens: { type: String, required: true },
-    closes: { type: String, required: true },
+    opens: { type: String, required: true, match: TIME },
+    closes: { type: String, required: true, match: TIME },
     closed: { type: Boolean, default: false },
   },
   { _id: false }
@@ -48,5 +51,8 @@ const placeSchema = new mongoose.Schema(
 
 placeSchema.index({ name: 'text', address: 'text', description: 'text' });
 placeSchema.index({ source: 1, externalId: 1 });
+
+// Finds an already-saved OpenStreetMap place by its external id.
+placeSchema.index({ externalId: 1 });
 
 export default mongoose.model('Place', placeSchema);

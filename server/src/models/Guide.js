@@ -19,4 +19,7 @@ const guideSchema = new mongoose.Schema(
 
 guideSchema.index({ title: 'text', excerpt: 'text', content: 'text' });
 
+// Published guides, newest first.
+guideSchema.index({ published: 1, publishedAt: -1 });
+
 export default mongoose.model('Guide', guideSchema);

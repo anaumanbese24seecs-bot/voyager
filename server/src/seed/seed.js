@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { connectDB, disconnectDB } from '../config/db.js';
+import { connectDB, disconnectDB, redactUri } from '../config/db.js';
 import { env } from '../config/env.js';
 import User from '../models/User.js';
 import Destination from '../models/Destination.js';
@@ -32,26 +32,38 @@ const opening = (opens, closes) => [0, 1, 2, 3, 4, 5, 6].map((dayOfWeek) => ({
   closed: false,
 }));
 
+// Every collection the seed wipes, rebuilds and reports on.
+const MODELS = [
+  User,
+  Destination,
+  Resort,
+  SpaService,
+  Activity,
+  Place,
+  Guide,
+  Trip,
+  Booking,
+  ItineraryItem,
+  Review,
+  Notification,
+  PushSubscription,
+  DepartureEstimate,
+  ContactMessage,
+];
+
 const run = async () => {
+  // The seed deletes everything first, so never let it touch a production database.
+  if (env.nodeEnv === 'production') {
+    throw new Error('Refusing to seed: NODE_ENV is "production". The seed deletes all Voyager data.');
+  }
+  console.log(`Seeding ${redactUri(env.mongoUri)} - all Voyager collections in this database will be wiped.`);
   await connectDB(env.mongoUri);
   console.log('Clearing existing Voyager collections...');
-  await Promise.all([
-    User.deleteMany({}),
-    Destination.deleteMany({}),
-    Resort.deleteMany({}),
-    SpaService.deleteMany({}),
-    Activity.deleteMany({}),
-    Place.deleteMany({}),
-    Guide.deleteMany({}),
-    Trip.deleteMany({}),
-    Booking.deleteMany({}),
-    ItineraryItem.deleteMany({}),
-    Review.deleteMany({}),
-    Notification.deleteMany({}),
-    PushSubscription.deleteMany({}),
-    DepartureEstimate.deleteMany({}),
-    ContactMessage.deleteMany({}),
-  ]);
+  await Promise.all(MODELS.map((Model) => Model.deleteMany({})));
+
+  // Wait for indexes (including unique ones such as User.email) to exist before inserting.
+  console.log('Building indexes...');
+  await Promise.all(MODELS.map((Model) => Model.init()));
 
   console.log('Creating demo accounts...');
   const admin = new User({
@@ -1218,6 +1230,12 @@ const run = async () => {
   console.log('  Traveller: traveler@voyager.example / Traveler123!');
   console.log('  Admin:     admin@voyager.example / Admin123!');
   console.log(`  Trip:      ${trip.title} (${start.toISOString().slice(0, 10)} → ${end.toISOString().slice(0, 10)})`);
+
+  console.log('Documents per collection:');
+  const counts = await Promise.all(MODELS.map((Model) => Model.countDocuments()));
+  MODELS.forEach((Model, i) => {
+    console.log(`  ${Model.collection.collectionName.padEnd(16)} ${counts[i]}`);
+  });
 
   await disconnectDB();
   await mongoose.connection.close();
