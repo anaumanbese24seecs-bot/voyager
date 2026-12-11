@@ -19,10 +19,21 @@ export const env = {
   nominatimUrl: process.env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org',
   osrmUrl: process.env.OSRM_URL || 'https://router.project-osrm.org',
   openMeteoUrl: process.env.OPEN_METEO_URL || 'https://api.open-meteo.com/v1/forecast',
+  tomtomApiKey: process.env.TOMTOM_API_KEY || '',
+  scheduler: {
+    enabled: asBool(process.env.SCHEDULER_ENABLED, true),
+    intervalMs: Math.max(15000, Number(process.env.SCHEDULER_INTERVAL_MS || 60000)),
+  },
+  vapid: {
+    publicKey: process.env.VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.VAPID_PRIVATE_KEY || '',
+    subject: process.env.VAPID_SUBJECT || 'mailto:hello@voyager.example',
+  },
   whatsapp: {
     enabled: asBool(process.env.WHATSAPP_ENABLED, false),
     phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID || '',
     accessToken: process.env.WHATSAPP_ACCESS_TOKEN || '',
     templateName: process.env.WHATSAPP_TEMPLATE_NAME || 'voyager_trip_reminder',
+    templateLanguage: process.env.WHATSAPP_TEMPLATE_LANGUAGE || 'en_US',
   },
 };
