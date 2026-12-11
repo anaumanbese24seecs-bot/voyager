@@ -4,6 +4,7 @@ import Img from '../components/Img';
 import Modal from '../components/Modal';
 import { EmptyState, ErrorPanel, FieldError, Loader, PageHeader, StatusBadge } from '../components/UI';
 import { useApi } from '../hooks/useApi';
+import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import api, { getApiError } from '../api/client';
 import { formatDateRange, formatPKR, isoDate } from '../utils/format';
@@ -28,11 +29,15 @@ const emptyTrip = {
 export default function Trips() {
   const { data: trips, loading, error, refetch } = useApi('/trips');
   const { data: destinations } = useApi('/destinations?limit=40');
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showToast } = useToast();
   const [dialogOpen, setDialogOpen] = useState(searchParams.get('new') === '1');
-  const [form, setForm] = useState(emptyTrip);
+  const [form, setForm] = useState(() => ({
+    ...emptyTrip,
+    totalBudget: String(user?.budgetPreference?.max || emptyTrip.totalBudget),
+  }));
   const [resorts, setResorts] = useState([]);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
@@ -116,7 +121,10 @@ export default function Trips() {
       });
       showToast('Trip created. Your travel journal is ready.');
       setDialogOpen(false);
-      setForm(emptyTrip);
+      setForm({
+        ...emptyTrip,
+        totalBudget: String(user?.budgetPreference?.max || emptyTrip.totalBudget),
+      });
       await refetch();
       navigate(`/trips/${data.data._id}`);
     } catch (error) {

@@ -20,6 +20,8 @@ export default function ReviewSection({ targetType, targetId, onReviewChange }) 
   const [editing, setEditing] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [eligibility, setEligibility] = useState(null);
+  const [eligibilityLoading, setEligibilityLoading] = useState(false);
 
   const load = async () => {
     setLoading(true);
@@ -38,6 +40,29 @@ export default function ReviewSection({ targetType, targetId, onReviewChange }) 
     if (targetType && targetId) load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [targetType, targetId]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !targetType || !targetId) {
+      setEligibility(null);
+      return;
+    }
+    let cancelled = false;
+    setEligibilityLoading(true);
+    api
+      .get('/reviews/eligibility', { params: { targetType, targetId } })
+      .then(({ data }) => {
+        if (!cancelled) setEligibility(data.data || null);
+      })
+      .catch(() => {
+        if (!cancelled) setEligibility(null);
+      })
+      .finally(() => {
+        if (!cancelled) setEligibilityLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, targetType, targetId]);
 
   const ownReview = useMemo(
     () => reviews.find((review) => String(review.user?._id || review.user) === String(user?._id)),
@@ -150,6 +175,13 @@ export default function ReviewSection({ targetType, targetId, onReviewChange }) 
             <Link to="/login">Log in</Link> or <Link to="/register">create an account</Link> to rate and
             review this experience.
           </div>
+        </div>
+      ) : eligibilityLoading ? (
+        <Loader label="Checking your review eligibility…" />
+      ) : eligibility && !eligibility.allowed ? (
+        <div className="v-notice v-notice-info">
+          <strong>Reviews unlock automatically.</strong>
+          <div>{eligibility.reason}</div>
         </div>
       ) : ownReview && !editing ? (
         <p className="muted">You have already reviewed this experience. Use Edit above to update your note.</p>
