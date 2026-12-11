@@ -24,6 +24,9 @@ export default function Profile() {
     alertCalendar: user?.travelPreferences?.alertChannels?.calendar ?? true,
     alertWhatsapp: user?.travelPreferences?.alertChannels?.whatsapp ?? false,
     alertEmail: user?.travelPreferences?.alertChannels?.email ?? true,
+    alertBrowserPush: user?.travelPreferences?.alertChannels?.browserPush ?? false,
+    budgetMin: String(user?.budgetPreference?.min ?? 0),
+    budgetMax: String(user?.budgetPreference?.max ?? 0),
     bookingReminders: user?.notificationPreferences?.bookingReminders ?? true,
     itineraryReminders: user?.notificationPreferences?.itineraryReminders ?? true,
     departureReminders: user?.notificationPreferences?.departureReminders ?? true,
@@ -62,7 +65,13 @@ export default function Profile() {
             calendar: profile.alertCalendar,
             whatsapp: profile.alertWhatsapp,
             email: profile.alertEmail,
+            browserPush: profile.alertBrowserPush,
           },
+        },
+        budgetPreference: {
+          min: Number(profile.budgetMin || 0),
+          max: Number(profile.budgetMax || 0),
+          currency: 'PKR',
         },
         notificationPreferences: {
           bookingReminders: profile.bookingReminders,
@@ -126,6 +135,7 @@ export default function Profile() {
             <nav className="profile-nav-card">
               <a href="#account">Account details</a>
               <a href="#travel">Travel preferences</a>
+              <a href="#budget">Trip budget</a>
               <a href="#notifications">Reminders</a>
               <a href="#security">Password</a>
               <Link to="/trips">My trips</Link>
@@ -265,6 +275,51 @@ export default function Profile() {
               </div>
             </form>
 
+            <form className="profile-card" id="budget" onSubmit={saveProfile}>
+              <div className="profile-card-head">
+                <span className="kicker">Budget preference</span>
+                <h2>Your usual travel budget</h2>
+                <p>
+                  This is a profile-level guide used to pre-fill new trips. Each trip still keeps its own
+                  independent budget.
+                </p>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label htmlFor="profile-budget-min">Typical minimum (PKR)</label>
+                  <input
+                    id="profile-budget-min"
+                    name="budgetMin"
+                    type="number"
+                    min="0"
+                    step="500"
+                    value={profile.budgetMin}
+                    onChange={update}
+                  />
+                  <FieldError>{profileErrors['budgetPreference.min']}</FieldError>
+                </div>
+                <div className="form-group">
+                  <label htmlFor="profile-budget-max">Typical maximum (PKR)</label>
+                  <input
+                    id="profile-budget-max"
+                    name="budgetMax"
+                    type="number"
+                    min="0"
+                    step="500"
+                    value={profile.budgetMax}
+                    onChange={update}
+                  />
+                  <FieldError>{profileErrors['budgetPreference.max']}</FieldError>
+                </div>
+              </div>
+              <div className="form-actions-row">
+                <button className="btn btn-primary" type="submit" disabled={savingProfile}>
+                  {savingProfile ? 'Saving…' : 'Save Budget Preference'}
+                  {!savingProfile && <span>→</span>}
+                </button>
+              </div>
+            </form>
+
             <form className="profile-card" id="notifications" onSubmit={saveProfile}>
               <div className="profile-card-head">
                 <span className="kicker">Smart reminders</span>
@@ -336,6 +391,15 @@ export default function Profile() {
                     onChange={update}
                   />
                   <span>WhatsApp (optional integration; demo fallback is labelled)</span>
+                </label>
+                <label className="check-line">
+                  <input
+                    type="checkbox"
+                    name="alertBrowserPush"
+                    checked={profile.alertBrowserPush}
+                    onChange={update}
+                  />
+                  <span>Browser push (enable the device in the notification centre)</span>
                 </label>
               </div>
               <div className="v-notice v-notice-info">
