@@ -94,7 +94,7 @@ export default function Contact() {
       <div className="container">
         <div className="contact-layout">
           <div className="contact-form">
-            <h2>Get in Touch</h2>
+            <h1>Get in Touch</h1>
             <form onSubmit={handleSubmit} noValidate>
               <div className="form-group">
                 <label htmlFor="name">Full Name</label>
