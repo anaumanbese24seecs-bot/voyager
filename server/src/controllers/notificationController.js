@@ -1,10 +1,13 @@
 import Notification from '../models/Notification.js';
 import Booking from '../models/Booking.js';
 import ItineraryItem from '../models/ItineraryItem.js';
+import PushSubscription from '../models/PushSubscription.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 import { buildMeta, parsePagination, sendSuccess } from '../utils/response.js';
-import { syncUserNotifications } from '../services/notificationService.js';
+import { syncUserNotifications, reminderCapabilities } from '../services/notificationService.js';
 import { buildCalendar } from '../services/icsService.js';
+import { sendPushToUser, getPublicKey, pushConfigured } from '../services/pushService.js';
+import { processDueNotifications } from '../services/notificationScheduler.js';
 
 export const listNotifications = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination({ ...req.query, limit: req.query.limit || 30 });
@@ -21,11 +24,82 @@ export const listNotifications = asyncHandler(async (req, res) => {
 
 export const syncNotifications = asyncHandler(async (req, res) => {
   await syncUserNotifications(req.user);
+  const delivery = await processDueNotifications({ userId: req.user._id });
   const [items, unread] = await Promise.all([
     Notification.find({ user: req.user._id }).sort({ scheduledFor: -1 }).limit(40),
     Notification.countDocuments({ user: req.user._id, readAt: null }),
   ]);
-  sendSuccess(res, items, 'Reminders synchronised.', 200, { unread });
+  sendSuccess(res, items, 'Reminders synchronised.', 200, { unread, delivery });
+});
+
+export const capabilities = asyncHandler(async (req, res) => {
+  sendSuccess(res, reminderCapabilities(), 'Reminder capabilities loaded.');
+});
+
+export const pushPublicKey = asyncHandler(async (req, res) => {
+  sendSuccess(
+    res,
+    { enabled: pushConfigured(), publicKey: getPublicKey() },
+    pushConfigured() ? 'Browser push is configured.' : 'Browser push keys are not configured.'
+  );
+});
+
+export const subscribePush = asyncHandler(async (req, res) => {
+  const { endpoint, keys } = req.body || {};
+  if (!endpoint || !keys?.p256dh || !keys?.auth) {
+    throw new ApiError(422, 'A complete browser push subscription is required.');
+  }
+  const subscription = await PushSubscription.findOneAndUpdate(
+    { endpoint },
+    {
+      $set: {
+        user: req.user._id,
+        endpoint,
+        keys: { p256dh: keys.p256dh, auth: keys.auth },
+        userAgent: req.headers['user-agent'] || '',
+        lastUsedAt: new Date(),
+      },
+    },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  );
+  req.user.travelPreferences.alertChannels.browserPush = true;
+  await req.user.save();
+  sendSuccess(res, { id: subscription._id }, 'Browser push enabled for this device.');
+});
+
+export const unsubscribePush = asyncHandler(async (req, res) => {
+  const endpoint = req.body?.endpoint || req.query.endpoint;
+  if (endpoint) {
+    await PushSubscription.deleteOne({ endpoint, user: req.user._id });
+  } else {
+    await PushSubscription.deleteMany({ user: req.user._id });
+  }
+  if (!endpoint) {
+    req.user.travelPreferences.alertChannels.browserPush = false;
+    await req.user.save();
+  }
+  sendSuccess(res, null, 'Browser push subscription removed.');
+});
+
+export const testPush = asyncHandler(async (req, res) => {
+  const result = await sendPushToUser(req.user._id, {
+    title: 'Voyager test reminder',
+    body: 'Browser push is working. You will receive trip reminders here when they are due.',
+    url: '/notifications',
+    tag: `test-${Date.now()}`,
+  });
+  if (result.skipped) {
+    throw new ApiError(409, result.detail);
+  }
+  if (!result.sent) {
+    throw new ApiError(502, result.detail || 'Browser push failed.');
+  }
+  sendSuccess(res, result, 'Test browser notification sent.');
+});
+
+export const deliverDue = asyncHandler(async (req, res) => {
+  const result = await processDueNotifications({ userId: req.user._id });
+  sendSuccess(res, result, 'Due reminders processed.');
 });
 
 export const markNotificationRead = asyncHandler(async (req, res) => {

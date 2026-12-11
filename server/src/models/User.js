@@ -7,6 +7,16 @@ const alertChannelsSchema = new mongoose.Schema(
     calendar: { type: Boolean, default: true },
     whatsapp: { type: Boolean, default: false },
     email: { type: Boolean, default: true },
+    browserPush: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
+const budgetPreferenceSchema = new mongoose.Schema(
+  {
+    min: { type: Number, default: 0, min: 0 },
+    max: { type: Number, default: 0, min: 0 },
+    currency: { type: String, default: 'PKR', trim: true, maxlength: 8 },
   },
   { _id: false }
 );
@@ -28,6 +38,7 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ['user', 'admin'], default: 'user', index: true },
     avatar: { type: String, default: '' },
     bio: { type: String, default: '', maxlength: 500 },
+    budgetPreference: { type: budgetPreferenceSchema, default: () => ({}) },
     travelPreferences: {
       interests: { type: [String], default: [] },
       dietary: { type: [String], default: [] },

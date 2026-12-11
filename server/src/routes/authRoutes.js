@@ -53,7 +53,21 @@ router.post(
 );
 
 router.get('/me', protect, getMe);
-router.put('/me', protect, updateMe);
+router.put(
+  '/me',
+  protect,
+  [
+    body('name').optional().trim().isLength({ min: 2, max: 80 }).withMessage('Enter your full name.'),
+    body('phone').optional().isLength({ max: 40 }),
+    body('whatsappNumber').optional().isLength({ max: 40 }),
+    body('bio').optional().isLength({ max: 500 }),
+    body('budgetPreference.min').optional().isFloat({ min: 0 }).withMessage('Minimum budget must be zero or more.'),
+    body('budgetPreference.max').optional().isFloat({ min: 0 }).withMessage('Maximum budget must be zero or more.'),
+    body('budgetPreference.currency').optional().isLength({ min: 3, max: 8 }),
+  ],
+  validate,
+  updateMe
+);
 router.put(
   '/password',
   protect,

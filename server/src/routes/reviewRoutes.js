@@ -3,6 +3,7 @@ import { body } from 'express-validator';
 import {
   listReviews,
   myReviews,
+  reviewEligibility,
   createReview,
   updateReview,
   deleteReview,
@@ -14,6 +15,7 @@ const router = Router();
 
 router.get('/', listReviews);
 router.get('/mine', protect, myReviews);
+router.get('/eligibility', protect, reviewEligibility);
 router.post(
   '/',
   protect,

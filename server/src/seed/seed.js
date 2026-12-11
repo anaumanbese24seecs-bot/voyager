@@ -13,6 +13,8 @@ import Booking from '../models/Booking.js';
 import ItineraryItem from '../models/ItineraryItem.js';
 import Review from '../models/Review.js';
 import Notification from '../models/Notification.js';
+import PushSubscription from '../models/PushSubscription.js';
+import DepartureEstimate from '../models/DepartureEstimate.js';
 import ContactMessage from '../models/ContactMessage.js';
 import { recalculateTargetRating } from '../services/ratingService.js';
 
@@ -46,6 +48,8 @@ const run = async () => {
     ItineraryItem.deleteMany({}),
     Review.deleteMany({}),
     Notification.deleteMany({}),
+    PushSubscription.deleteMany({}),
+    DepartureEstimate.deleteMany({}),
     ContactMessage.deleteMany({}),
   ]);
 
@@ -71,12 +75,13 @@ const run = async () => {
     whatsappNumber: '+92 300 1234567',
     role: 'user',
     bio: 'Solo traveller, slow mornings, mountain air and a good cup of chai.',
+    budgetPreference: { min: 60000, max: 120000, currency: 'PKR' },
     travelPreferences: {
       interests: ['Spa', 'Hiking', 'Mindful dining', 'Photography'],
       dietary: ['Halal', 'Vegetarian'],
       travelStyle: 'slow',
       wellnessGoals: ['Relaxation', 'Detox', 'Fitness'],
-      alertChannels: { inApp: true, calendar: true, whatsapp: true, email: true },
+      alertChannels: { inApp: true, calendar: true, whatsapp: true, email: true, browserPush: false },
     },
     notificationPreferences: {
       bookingReminders: true,
@@ -1088,6 +1093,79 @@ const run = async () => {
   });
   flightBooking.itineraryItem = flightItem._id;
   await flightBooking.save();
+
+  console.log('Creating a completed trip with review-eligible bookings...');
+  const pastStart = at(-24);
+  const pastEnd = at(-20);
+  const completedTrip = await Trip.create({
+    user: traveler._id,
+    title: 'Hunza Spring Reset',
+    destination: hunza._id,
+    startDate: pastStart,
+    endDate: pastEnd,
+    accommodation: {
+      name: hunzaLodge.name,
+      address: hunzaLodge.address,
+      resort: hunzaLodge._id,
+      coordinates: hunzaLodge.coordinates,
+    },
+    totalBudget: 90000,
+    currency: 'PKR',
+    interests: ['Spa', 'Hiking'],
+    dietaryPreferences: ['Halal'],
+    notes: 'A short spring reset that has already taken place.',
+    coverImage: '/images/hunza-valley.jpg',
+    status: 'completed',
+  });
+
+  const completedWalkBooking = await Booking.create({
+    user: traveler._id,
+    trip: completedTrip._id,
+    type: 'activity',
+    provider: 'Voyager',
+    serviceModel: 'Activity',
+    service: natureWalk._id,
+    serviceName: natureWalk.name,
+    destination: hunza._id,
+    date: at(-22),
+    startTime: '10:00',
+    endTime: '12:00',
+    guests: 1,
+    totalCost: 1500,
+    status: 'completed',
+    referenceNumber: 'VYG-DEMO-PAST-WALK',
+    notes: 'Completed walk from the spring reset. Eligible for an activity review.',
+  });
+  const completedWalkItem = await ItineraryItem.create({
+    trip: completedTrip._id,
+    user: traveler._id,
+    date: at(-22),
+    startTime: '10:00',
+    endTime: '12:00',
+    title: natureWalk.name,
+    type: 'activity',
+    location: { name: 'Mountain Trail', address: hunzaLodge.address, coordinates: natureWalk.coordinates },
+    estimatedCost: 1500,
+    expenseCategory: 'activity',
+    status: 'completed',
+    booking: completedWalkBooking._id,
+    sourceId: natureWalk._id,
+    sourceModel: 'Activity',
+    notes: 'Past booking included so completed-booking review eligibility can be demonstrated.',
+  });
+  completedWalkBooking.itineraryItem = completedWalkItem._id;
+  await completedWalkBooking.save();
+
+  await Review.create({
+    user: traveler._id,
+    targetType: 'Trip',
+    target: completedTrip._id,
+    rating: 4,
+    title: 'A gentle spring reset',
+    body: 'Four quiet days in the valley. The pace was slow in the best way and the walk was the highlight. I would plan one more free afternoon next time.',
+    visitDate: pastEnd,
+  });
+  await recalculateTargetRating('Trip', completedTrip._id);
 
   console.log('Creating reviews...');
   await Review.create([
