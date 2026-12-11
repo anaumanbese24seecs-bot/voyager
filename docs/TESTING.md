@@ -121,9 +121,9 @@ If a check fails, the script prints the endpoint, status and a short body excerp
 
 | # | Steps | Expected result |
 | --- | --- | --- |
-| T1 | Open My Trips as the demo traveller | Seeded "Pakistan Wellness Retreat" appears with dates and budget |
-| T2 | Create a trip (destination, dates, budget, accommodation) | Trip appears in the list and opens its dashboard |
-| T3 | Open the trip dashboard | Day-by-day timeline, planned count, weather, budget and bookings render |
+| T1 | Open My Voyages as the demo traveller | Seeded "Pakistan Wellness Retreat" appears with dates and budget |
+| T2 | Create a trip from Create Trip (destination, dates, budget, accommodation) | Trip appears in My Voyages and opens the Trip Planner |
+| T3 | Open the Trip Planner | Day-by-day timeline, planned count, weather, budget and bookings render |
 | T4 | Add an itinerary item | Item appears on the correct day; totals update |
 | T5 | Edit an item's time, cost or status | Changes persist and are reflected in the timeline and budget |
 | T6 | Cancel an item linked to a booking | Confirmation is requested; linked booking is cancelled; notification created |

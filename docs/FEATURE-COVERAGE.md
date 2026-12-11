@@ -10,15 +10,15 @@ Legend: **Complete** — working end to end with real persistence or a documente
 
 | ID | Requirement | Status | Implementation evidence |
 | --- | --- | --- | --- |
-| FR1 | Guests browse home, resort, spa, activity and destination pages and galleries without an account | Complete | Public routes in `client/src/App.jsx`; public catalogue endpoints under `/api`; hero, galleries, cards and Guides pages |
+| FR1 | Guests browse home, resort, spa, activity and destination pages and galleries without an account | Complete | Public routes in `client/src/App.jsx`; public catalogue endpoints under `/api`; Voyager Atlas destinations combine editorial content with admin-created records; hero, galleries, cards and Guides pages |
 | FR2 | Register, log in/out and edit profile (preferences, budget, contact numbers, alert channels); account required for itineraries | Complete | `/auth/register`, `/auth/login`, `/auth/me`, `/auth/password`; `AuthContext`; `ProtectedRoute`; Profile page with account, travel preferences and reminder settings |
 | FR3 | Create a trip (destination, dates, accommodation, budget) and view it as a timeline/calendar dashboard | Complete | `Trip`, `ItineraryItem`; `/trips` CRUD; `TripDashboard` grouped timeline, weather, budget and ICS export |
 | FR4 | Request/book resort services (spa, activities, stays); bookings recorded and automatically added to the itinerary; no payment | Complete | `BookingDialog`, `ResortBookingDialog`; `bookingController` checks availability and capacity, creates bookings and linked itinerary items; no payment code paths |
 | FR5 | Redirect to external sites and log those bookings manually | Complete | Bookings page external form and provider list; `type: "external"` bookings; no false sync claims in the UI |
 | FR6 | Discover restaurants/places near accommodation on a map; filter by budget, cuisine, halal, distance, rating; add to itinerary | Complete | `ExploreNearby`; `/places/nearby` via OpenStreetMap Overpass/Nominatim; Leaflet map; filters, save place, add to trip; labelled demo fallback |
 | FR7 | Set a trip budget, see spending against it, filter/sort by budget | Complete | `budgetService` totals and category breakdown; trip dashboard budget section; price and budget filters across catalogues and nearby places |
-| FR8 | Reminders by in-app/phone, calendar event and WhatsApp; users choose channels | Implemented with disclosed limitation | `Notification` channel records; in-app centre; ICS downloads; profile alert-channel switches. WhatsApp records `pending` when credentials are configured and `skipped` otherwise; email is explicitly `skipped` because no mail provider is configured |
-| FR9 | Time-sensitive reminders recalculate departure time using live traffic and weather and notify on change | Implemented with disclosed limitation | `departureAdvice` combines OSRM route duration with an Open-Meteo precipitation buffer and writes a departure reminder. OSRM does not expose live congestion, and the notification says the result is an estimate, not live traffic |
+| FR8 | Reminders by in-app/phone, calendar event and WhatsApp; users choose channels | Implemented with disclosed limitation | `Notification` channel records with `sent`, `ready`, `pending`, `skipped` and `failed`; in-app centre; ICS downloads; browser push (VAPID + service worker); scheduler with retries; profile alert-channel switches. WhatsApp records `skipped`/`failed` without Meta credentials; email is explicitly `skipped` because no mail provider is configured |
+| FR9 | Time-sensitive reminders recalculate departure time using live traffic and weather and notify on change | Implemented with disclosed limitation | `departureAdvice` combines TomTom `traffic=true` routing when a key exists, otherwise OSRM route duration, with an Open-Meteo precipitation buffer; `DepartureEstimate` stores previous/current leave times and emits `departure_change` at a ≥5-minute shift. Without a TomTom key the notification says the result is an OSRM estimate, not live traffic |
 | FR10 | Rate and review completed services and trips | Complete | `Review` model, `/reviews` CRUD, `ReviewSection`, rating recalculation on create/update/delete, admin moderation |
 | FR11 | Admins add/edit/remove services, slots, prices and content, and view bookings and ratings | Complete | `/admin` dashboard; generic CRUD for destinations, resorts, spa services, activities, places and guides; booking status management; review moderation; statistics |
 | FR12 | Users edit/cancel itinerary items and receive confirmation of the change | Complete | Trip dashboard item edit/cancel/remove; linked booking cancellation; toast and notification confirmation |
@@ -72,11 +72,11 @@ Legend: **Complete** — working end to end with real persistence or a documente
 | Section | Required pages | Implemented route(s) |
 | --- | --- | --- |
 | Public | Home, About, Resort & Stay, Spa & Wellness, Activities, Destination Guides, Contact | `/`, `/about`, `/resorts`, `/resort-spa`, `/spa`, `/activities`, `/destinations`, `/guides`, `/contact`; plus `/privacy`, `/terms` |
-| Account | Sign up, Log in, Profile & Preferences | `/register`, `/login`, `/profile` |
-| Planner | My Trips, Itinerary Dashboard, Explore Nearby, Budget Tracker, Booking Details & External Booking Log, Alerts Settings, Rate Your Trip | `/trips`, `/trips/:id`, `/itinerary`, `/nearby`, `/bookings`, `/notifications`, review forms on detail pages and the trip dashboard |
+| Account | Sign up, Log in, Forgot Password, Profile & Preferences | `/register`, `/login`, `/forgot-password`, `/profile` |
+| Planner | My Voyages, Create Trip, Trip Planner, Explore Nearby, Budget Tracker, Booking Details & External Booking Log, Alerts Settings, Rate Your Trip | `/my-voyages`, `/my-voyages/new`, `/my-voyages/trips/:id`, `/itinerary`, `/nearby`, `/bookings`, `/notifications`; legacy `/trips` redirects; review forms on detail pages and the Trip Planner |
 | Admin | Admin Dashboard, Manage Services & Slots, Manage Content, Bookings & Ratings | `/admin` with Overview, Destinations, Resorts, Spa services, Activities, Places, Guides, Bookings, Users, Reviews and Messages tabs |
 
-The navigation flow is preserved: Home → browse services → sign up → create trip → explore nearby/book services → itinerary dashboard → reminders → rate the trip.
+The navigation flow is preserved: Home → Atlas discovery → sign up → Create Trip → My Voyages / Trip Planner → explore nearby/book services → reminders → rate the trip.
 
 ---
 
@@ -102,11 +102,11 @@ The navigation flow is preserved: Home → browse services → sign up → creat
 
 ## 5. Assignment 2 design preservation
 
-- The original prototype stylesheet is unchanged and loaded first; `client/src/extension.css` contains only additive styles for the new screens.
-- Existing fonts (Playfair Display, DM Serif Display, Inter, Caveat), colour variables, spacing, card patterns, image treatment, reveal animations, navigation and footer are reused.
+- `client/src/index.css` remains the base palette and layout system; `extension.css` adds the MERN feature screens and `voyages.css` adds Rabia's approved editorial redesign.
+- Existing fonts plus the redesign's Adobe Caslon/Market Deco/Merguda/Rainwashed display faces, colour variables, spacing, postcard imagery, reveal motion, navigation and footer are reused across the merged UI.
 - Primary navigation keeps Home, Discover, Resort & Spa, Itinerary and Contact, plus the account/admin menu.
-- All 25 prototype/catalogue images were localised to `client/public/images/` so the design does not depend on remote asset availability.
-- New screens (trip dashboard, bookings, notifications, profile, nearby, admin) use the same editorial vocabulary: kickers, serif headings, restrained buttons, warm surfaces and generous whitespace.
+- The prototype/catalogue images were localised to `client/public/images/` and the redesign adds its own `home/` and `destinations/` assets so the design does not depend on remote availability.
+- New screens (My Voyages, Create Trip, Trip Planner, bookings, notifications, profile, nearby, admin) use the same editorial vocabulary: kickers, serif headings, restrained buttons, warm surfaces and generous whitespace.
 - Additions are limited to areas the assignment requires: authentication, planner, reminders, reviews, map discovery and administration.
 
 ---
