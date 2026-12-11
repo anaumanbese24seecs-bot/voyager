@@ -28,6 +28,8 @@ const tripSchema = new mongoose.Schema(
       default: 'planning',
       index: true,
     },
+    ratingAverage: { type: Number, default: 0, min: 0, max: 5 },
+    ratingCount: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

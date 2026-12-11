@@ -3,6 +3,7 @@ import SpaService from '../models/SpaService.js';
 import Activity from '../models/Activity.js';
 import Destination from '../models/Destination.js';
 import Place from '../models/Place.js';
+import Trip from '../models/Trip.js';
 
 const RATING_MODELS = {
   Resort: { model: Resort, fields: ['ratingAverage', 'ratingCount'] },
@@ -10,6 +11,7 @@ const RATING_MODELS = {
   Activity: { model: Activity, fields: ['ratingAverage', 'ratingCount'] },
   Destination: { model: Destination, fields: ['ratingAverage', 'ratingCount'] },
   Place: { model: Place, fields: ['ratingValue', 'ratingCount'] },
+  Trip: { model: Trip, fields: ['ratingAverage', 'ratingCount'] },
 };
 
 export const recalculateTargetRating = async (targetType, targetId) => {
