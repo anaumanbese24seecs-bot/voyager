@@ -4,6 +4,38 @@
    Vintage Coastal Travel Journal
    ======================================== */
 
+@font-face {
+  font-family: 'Adobe Caslon Pro';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/AdobeCaslonPro-Italic.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Merguda Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/MergudaSerif-Regular.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Market Deco';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Market-Deco.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Rainwashed';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Rainwashed.ttf') format('truetype');
+}
+
 :root {
   /* ---- Colour System (Visual Design Guide) ---- */
   --color-cream: #F4EBDD;
@@ -22,6 +54,11 @@
   --font-display-secondary: 'DM Serif Display', serif;
   --font-body: 'Inter', sans-serif;
   --font-handwriting: 'Caveat', cursive;
+  --font-editorial-italic: 'Adobe Caslon Pro', 'Playfair Display', serif;
+  --font-merguda: 'Merguda Serif', 'DM Serif Display', serif;
+  --font-market-deco: 'Market Deco', 'Inter', sans-serif;
+  --font-postcard-title: 'Rainwashed', 'Merguda Serif', serif;
+  --font-postcard-text: 'Times New Roman', Times, serif;
 
   /* ---- Layout ---- */
   --header-height: 72px;

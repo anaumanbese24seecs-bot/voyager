@@ -16,10 +16,13 @@ import GuideDetail from './pages/GuideDetail';
 import ExploreNearby from './pages/ExploreNearby';
 import Contact from './pages/Contact';
 import Auth from './pages/Auth';
+import ForgotPassword from './pages/ForgotPassword';
 import Profile from './pages/Profile';
-import Trips from './pages/Trips';
 import Itinerary from './pages/Itinerary';
-import TripDashboard from './pages/TripDashboard';
+import MyVoyages from './pages/MyVoyages';
+import CreateTrip from './pages/CreateTrip';
+import TripPlanner from './pages/TripPlanner';
+import { LegacyTripRedirect, LegacyTripsRedirect } from './pages/LegacyTripRedirects';
 import Bookings from './pages/Bookings';
 import Notifications from './pages/Notifications';
 import Admin from './pages/Admin';
@@ -47,13 +50,17 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Auth mode="login" />} />
         <Route path="/register" element={<Auth mode="register" />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/privacy" element={<Legal kind="privacy" />} />
         <Route path="/terms" element={<Legal kind="terms" />} />
 
         <Route element={<ProtectedRoute />}>
+          <Route path="/my-voyages" element={<MyVoyages />} />
+          <Route path="/my-voyages/new" element={<CreateTrip />} />
+          <Route path="/my-voyages/trips/:id" element={<TripPlanner />} />
           <Route path="/itinerary" element={<Itinerary />} />
-          <Route path="/trips" element={<Trips />} />
-          <Route path="/trips/:id" element={<TripDashboard />} />
+          <Route path="/trips" element={<LegacyTripsRedirect />} />
+          <Route path="/trips/:id" element={<LegacyTripRedirect />} />
           <Route path="/bookings" element={<Bookings />} />
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile" element={<Profile />} />

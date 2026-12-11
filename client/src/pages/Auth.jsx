@@ -4,18 +4,22 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getApiError } from '../api/client';
 import { FieldError } from '../components/UI';
+import AuthLayout from '../components/voyages/AuthLayout';
 
-const asideCopy = {
-  login: {
-    kicker: 'Welcome back',
-    title: 'Your journal is where you left it.',
-    text: 'Pick up the itinerary, the room request and the small reminders that make a trip feel calm.',
-  },
-  register: {
-    kicker: 'Begin a journey',
-    title: 'A softer way to plan the days.',
-    text: 'Create one place for the resort, the spa diary, the table nearby and the flight home.',
-  },
+const resolveFrom = (state) => {
+  const from = state?.from;
+  if (!from) return null;
+  if (typeof from === 'string') return from;
+  return from.pathname ? `${from.pathname}${from.search || ''}` : null;
+};
+
+const contextMessage = (from, intent, mode) => {
+  if (intent?.type === 'save') return 'Sign in to save places and destinations to My Voyages.';
+  if (from?.startsWith('/my-voyages/new')) return 'Sign in to start planning your trip — we’ll bring you right back.';
+  if (from?.startsWith('/my-voyages')) return 'Sign in to open your travel journal.';
+  return mode === 'login'
+    ? 'Browse freely — sign in when you’re ready to save places and plan trips.'
+    : 'Create a free account to save destinations and build your own itineraries.';
 };
 
 export default function Auth({ mode = 'login' }) {
@@ -23,20 +27,16 @@ export default function Auth({ mode = 'login' }) {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: '',
-  });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [accept, setAccept] = useState(false);
 
-  const from = location.state?.from || '/itinerary';
+  const from = resolveFrom(location.state);
+  const intent = location.state?.intent;
+  const isLogin = mode === 'login';
 
   const update = (event) => {
     const { name, value } = event.target;
@@ -47,8 +47,8 @@ export default function Auth({ mode = 'login' }) {
 
   const validate = () => {
     const next = {};
-    if (mode === 'register') {
-      if (!form.name.trim() || form.name.trim().length < 2) next.name = 'Enter your full name.';
+    if (!isLogin) {
+      if (form.name.trim().length < 2) next.name = 'Enter your full name.';
       if (!form.phone.trim()) next.phone = 'Add a phone or WhatsApp number.';
       if (form.password !== form.confirmPassword) next.confirmPassword = 'Passwords do not match.';
       if (!accept) next.accept = 'Please accept the privacy note to continue.';
@@ -56,32 +56,32 @@ export default function Auth({ mode = 'login' }) {
     if (!form.email.trim()) next.email = 'Email address is required.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = 'Enter a valid email address.';
     if (!form.password) next.password = 'Password is required.';
-    else if (mode === 'register' && form.password.length < 8)
+    else if (!isLogin && (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/[0-9]/.test(form.password)))
       next.password = 'Use at least 8 characters, including a letter and a number.';
     return next;
+  };
+
+  const returnToIntendedPage = (user) => {
+    const fallback = user.role === 'admin' && !from ? '/admin' : '/my-voyages';
+    navigate(from || fallback, { replace: true, state: intent ? { intent } : undefined });
   };
 
   const submit = async (event) => {
     event.preventDefault();
     const validationErrors = validate();
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length > 0) return;
+    if (Object.keys(validationErrors).length) return;
     setSubmitting(true);
     setServerError('');
     try {
-      if (mode === 'login') {
+      if (isLogin) {
         const user = await login(form.email, form.password);
         showToast(`Welcome back, ${user.name.split(' ')[0]}.`);
-        navigate(user.role === 'admin' ? '/admin' : from, { replace: true });
+        returnToIntendedPage(user);
       } else {
-        await register({
-          name: form.name,
-          email: form.email,
-          phone: form.phone,
-          password: form.password,
-        });
-        showToast('Your Voyager account is ready. Start with a destination.');
-        navigate('/trips?new=1', { replace: true });
+        const user = await register({ name: form.name, email: form.email, phone: form.phone, password: form.password });
+        showToast('Your Voyager journal is ready.');
+        returnToIntendedPage(user);
       }
     } catch (error) {
       const parsed = getApiError(error);
@@ -102,172 +102,131 @@ export default function Auth({ mode = 'login' }) {
     setErrors({});
   };
 
-  const copy = asideCopy[mode];
-
   return (
-    <div className="auth-page page-shell">
-      <div className="container">
-        <div className="auth-shell">
-          <aside className="auth-media">
-            <div className="auth-media-overlay">
-              <span className="kicker">{copy.kicker}</span>
-              <h2>{copy.title}</h2>
-              <p>{copy.text}</p>
-              <span className="handwritten auth-hand">one quiet plan</span>
-            </div>
-          </aside>
-
-          <div className="auth-card">
-            <div className="auth-card-head">
-              <span className="kicker">{mode === 'login' ? 'Log in' : 'Create an account'}</span>
-              <h1>{mode === 'login' ? 'Welcome back' : 'Join Voyager'}</h1>
-              <p>
-                {mode === 'login'
-                  ? 'Your trips, bookings and reminders live here.'
-                  : 'Save trips, request rooms and keep the whole journey in one journal.'}
-              </p>
-            </div>
-
-            <form onSubmit={submit} className="stack-form" noValidate>
-              {mode === 'register' && (
-                <div className="form-group">
-                  <label htmlFor="auth-name">Full name</label>
-                  <input
-                    id="auth-name"
-                    name="name"
-                    value={form.name}
-                    onChange={update}
-                    placeholder="Sara Ahmed"
-                    autoComplete="name"
-                  />
-                  <FieldError>{errors.name}</FieldError>
-                </div>
-              )}
-
-              <div className="form-group">
-                <label htmlFor="auth-email">Email address</label>
-                <input
-                  id="auth-email"
-                  name="email"
-                  type="email"
-                  value={form.email}
-                  onChange={update}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                />
-                <FieldError>{errors.email}</FieldError>
-              </div>
-
-              {mode === 'register' && (
-                <div className="form-group">
-                  <label htmlFor="auth-phone">Phone / WhatsApp</label>
-                  <input
-                    id="auth-phone"
-                    name="phone"
-                    type="tel"
-                    value={form.phone}
-                    onChange={update}
-                    placeholder="+92 300 0000000"
-                    autoComplete="tel"
-                  />
-                  <FieldError>{errors.phone}</FieldError>
-                </div>
-              )}
-
-              <div className="form-group">
-                <label htmlFor="auth-password">Password</label>
-                <div className="password-field">
-                  <input
-                    id="auth-password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={form.password}
-                    onChange={update}
-                    placeholder="At least 8 characters"
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPassword((current) => !current)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-                <FieldError>{errors.password}</FieldError>
-              </div>
-
-              {mode === 'register' && (
-                <>
-                  <div className="form-group">
-                    <label htmlFor="auth-confirm">Confirm password</label>
-                    <input
-                      id="auth-confirm"
-                      name="confirmPassword"
-                      type={showPassword ? 'text' : 'password'}
-                      value={form.confirmPassword}
-                      onChange={update}
-                      placeholder="Repeat your password"
-                      autoComplete="new-password"
-                    />
-                    <FieldError>{errors.confirmPassword}</FieldError>
-                  </div>
-                  <label className="check-line">
-                    <input
-                      type="checkbox"
-                      checked={accept}
-                      onChange={(event) => setAccept(event.target.checked)}
-                    />
-                    <span>
-                      I understand Voyager stores my travel preferences to personalise reminders. I can
-                      change them any time in my profile.
-                    </span>
-                  </label>
-                  <FieldError>{errors.accept}</FieldError>
-                </>
-              )}
-
-              {serverError && <div className="v-error-inline">{serverError}</div>}
-
-              <button className="btn btn-submit" type="submit" disabled={submitting}>
-                {submitting ? 'One moment…' : mode === 'login' ? 'Log In' : 'Create Account'}
-                {!submitting && <span>→</span>}
-              </button>
-            </form>
-
-            {mode === 'login' ? (
-              <>
-                <div className="demo-accounts">
-                  <span className="kicker">Demo accounts</span>
-                  <p className="muted small">
-                    Sample data is seeded locally. Use a demo account to explore the full app.
-                  </p>
-                  <div className="demo-account-row">
-                    <button type="button" className="demo-account" onClick={() => fillDemo('traveller')}>
-                      <strong>Traveller</strong>
-                      <span>traveler@voyager.example</span>
-                      <span>Traveler123!</span>
-                    </button>
-                    <button type="button" className="demo-account" onClick={() => fillDemo('admin')}>
-                      <strong>Administrator</strong>
-                      <span>admin@voyager.example</span>
-                      <span>Admin123!</span>
-                    </button>
-                  </div>
-                </div>
-                <p className="auth-switch">
-                  New to Voyager? <Link to="/register">Create an account</Link>
-                </p>
-              </>
-            ) : (
-              <p className="auth-switch">
-                Already have a journal? <Link to="/login">Log in</Link>
-              </p>
+    <AuthLayout
+      eyebrow={isLogin ? 'Sign in' : 'Create account'}
+      title={isLogin ? 'Welcome back' : 'Begin your voyage'}
+      intro={contextMessage(from, intent, mode)}
+      image={isLogin ? '/images/amalfi-coast.jpg' : '/images/hunza-valley.jpg'}
+      postcardSlug={isLogin ? 'amalfi-coast' : 'hunza'}
+    >
+      <form onSubmit={submit} className="vx-form" noValidate>
+        {!isLogin && (
+          <label className="vx-field">
+            <span>Full name</span>
+            <input name="name" value={form.name} onChange={update} placeholder="Sara Ahmed" autoComplete="name" />
+            <FieldError>{errors.name}</FieldError>
+          </label>
+        )}
+        <label className="vx-field">
+          <span>Email address</span>
+          <input
+            name="email"
+            type="email"
+            value={form.email}
+            onChange={update}
+            placeholder="you@example.com"
+            autoComplete="email"
+          />
+          <FieldError>{errors.email}</FieldError>
+        </label>
+        {!isLogin && (
+          <label className="vx-field">
+            <span>Phone / WhatsApp</span>
+            <input
+              name="phone"
+              type="tel"
+              value={form.phone}
+              onChange={update}
+              placeholder="+92 300 0000000"
+              autoComplete="tel"
+            />
+            <FieldError>{errors.phone}</FieldError>
+          </label>
+        )}
+        <div className="vx-field">
+          <span className="vx-field-row">
+            <label htmlFor="vx-password">Password</label>
+            {isLogin && (
+              <Link to="/forgot-password" className="vx-text-link">
+                Forgot password?
+              </Link>
             )}
+          </span>
+          <div className="vx-password">
+            <input
+              id="vx-password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              value={form.password}
+              onChange={update}
+              placeholder={isLogin ? 'Your password' : 'At least 8 characters'}
+              autoComplete={isLogin ? 'current-password' : 'new-password'}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((current) => !current)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
           </div>
+          <FieldError>{errors.password}</FieldError>
         </div>
-      </div>
-    </div>
+        {!isLogin && (
+          <>
+            <label className="vx-field">
+              <span>Confirm password</span>
+              <input
+                name="confirmPassword"
+                type={showPassword ? 'text' : 'password'}
+                value={form.confirmPassword}
+                onChange={update}
+                placeholder="Repeat your password"
+                autoComplete="new-password"
+              />
+              <FieldError>{errors.confirmPassword}</FieldError>
+            </label>
+            <label className="vx-check">
+              <input type="checkbox" checked={accept} onChange={(event) => setAccept(event.target.checked)} />
+              <span>I understand Voyager stores my trips and travel preferences in my account.</span>
+            </label>
+            <FieldError>{errors.accept}</FieldError>
+          </>
+        )}
+        {serverError && (
+          <div className="vx-form-error" role="alert">
+            {serverError}
+          </div>
+        )}
+        <button className="vx-btn vx-btn-primary vx-btn-block" type="submit" disabled={submitting}>
+          {submitting ? 'One moment…' : isLogin ? 'Sign In' : 'Create Account'}
+        </button>
+      </form>
+
+      <p className="vx-auth-switch">
+        {isLogin ? 'New to Voyager?' : 'Already have an account?'}{' '}
+        <Link to={isLogin ? '/register' : '/login'} state={location.state}>
+          {isLogin ? 'Create an account' : 'Sign in'}
+        </Link>
+      </p>
+
+      {isLogin && (
+        <details className="vx-demo">
+          <summary>Local demo accounts</summary>
+          <p>Available only when the seeded development database is running.</p>
+          <div>
+            <button type="button" onClick={() => fillDemo('traveller')}>
+              <strong>Traveller</strong>
+              <span>traveler@voyager.example</span>
+            </button>
+            <button type="button" onClick={() => fillDemo('admin')}>
+              <strong>Administrator</strong>
+              <span>admin@voyager.example</span>
+            </button>
+          </div>
+        </details>
+      )}
+    </AuthLayout>
   );
 }

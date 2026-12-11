@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import './index.css';
 import './extension.css';
+import './voyages.css';
 
 // Register the push-only service worker when the browser supports it. Failure
 // is non-fatal: in-app reminders and .ics downloads remain available.

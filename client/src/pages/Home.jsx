@@ -1,9 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '../hooks/useApi';
 import Img from '../components/Img';
 import { ErrorPanel, Loader, SectionHeader } from '../components/UI';
 import { DestinationCard, ExperienceCard } from '../components/Cards';
-import { formatPKR } from '../utils/format';
 
 const MARQUEE_PHRASES = [
   'GOOD DAYS, GOOD PLACES, GOOD MEMORIES',
@@ -13,8 +13,68 @@ const MARQUEE_PHRASES = [
   'FIND YOUR OWN PARADISE',
 ];
 
+const HERO_SLIDES = [
+  {
+    name: 'LOS ANGELES',
+    eyebrow: 'Pacific light · California',
+    image: '/images/home/los-angeles.jpg',
+    description:
+      'Follow the coast where city streets meet open water, and every late-afternoon drive feels like a scene worth keeping.',
+  },
+  {
+    name: 'ROME',
+    eyebrow: 'Old stone · New stories',
+    image: '/images/home/rome.jpg',
+    description:
+      'Wander without a timetable through sun-warmed piazzas, storied ruins, and neighbourhood tables made for lingering.',
+  },
+  {
+    name: 'Japan',
+    eyebrow: 'Stillness · Detail · Discovery',
+    image: '/images/home/japan.jpg',
+    description:
+      'Move between mountain quiet and vivid city ritual, finding beauty in the thoughtful details along the way.',
+  },
+];
+
+const HANDPICKED_DESTINATIONS = [
+  {
+    name: 'Nepal',
+    image: '/images/home/destinations/nepal.jpg',
+    note: 'Himalayan stillness, temple mornings and paths that climb into clear blue air.',
+  },
+  {
+    name: 'New York',
+    image: '/images/home/destinations/new-york.jpg',
+    note: 'Harbour light, neighbourhood rituals and a skyline that always keeps moving.',
+  },
+  {
+    name: 'Paris',
+    image: '/images/home/destinations/paris.jpg',
+    note: 'Museum mornings, garden walks and long café afternoons beside the Seine.',
+  },
+  {
+    name: 'Portofino',
+    image: '/images/home/destinations/portofino.jpg',
+    note: 'Painted villas, quiet coves and slow lunches along the Ligurian coast.',
+  },
+  {
+    name: 'San Francisco',
+    image: '/images/home/destinations/san-francisco.jpg',
+    note: 'Pacific fog, steep streets and red bridges meeting the edge of the ocean.',
+  },
+  {
+    name: 'Switzerland',
+    image: '/images/home/destinations/switzerland.jpg',
+    note: 'Alpine valleys, crisp mountain light and trails beneath wide-open skies.',
+  },
+];
+
 export default function Home() {
   const { data, loading, error, refetch } = useApi('/home');
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [slideshowPaused, setSlideshowPaused] = useState(false);
+  const destinationsTrackRef = useRef(null);
 
   const destinations = data?.destinations || [];
   const experiences = data?.featuredExperiences || [];
@@ -66,9 +126,176 @@ export default function Home() {
     (item, index, list) => item && list.findIndex((other) => other?._id === item._id) === index
   );
 
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (slideshowPaused || reducedMotion.matches) return undefined;
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [slideshowPaused]);
+
+  const currentSlide = HERO_SLIDES[activeSlide];
+  const scrollDestinations = (direction) => {
+    const track = destinationsTrackRef.current;
+    if (!track) return;
+    track.scrollBy({
+      left: direction * Math.min(track.clientWidth * 0.82, 760),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
+  };
+
   return (
     <div className="home">
-      <div className="marquee-container">
+      <section
+        className="hero home-hero"
+        aria-roledescription="carousel"
+        aria-label="Featured destinations"
+      >
+        <div className="home-hero-slides" aria-hidden="true">
+          {HERO_SLIDES.map((slide, index) => (
+            <Img
+              key={slide.name}
+              src={slide.image}
+              alt=""
+              className={`home-hero-image ${index === activeSlide ? 'is-active' : ''}`}
+            />
+          ))}
+        </div>
+
+        <div className="home-hero-shade" aria-hidden="true" />
+        <div className="hero-brand" aria-label="Voyager">
+          Voyager
+        </div>
+
+        <div className="hero-story" key={currentSlide.name}>
+          <span className="hero-story-eyebrow">{currentSlide.eyebrow}</span>
+          <h1>{currentSlide.name}</h1>
+          <p>{currentSlide.description}</p>
+          <Link to="/destinations" className="hero-story-link">
+            Explore destinations <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+
+        <div className="hero-carousel-controls">
+          <div className="hero-slide-dots" aria-label="Choose a featured destination">
+            {HERO_SLIDES.map((slide, index) => (
+              <button
+                key={slide.name}
+                type="button"
+                className={index === activeSlide ? 'is-active' : ''}
+                onClick={() => setActiveSlide(index)}
+                aria-label={`Show ${slide.name}`}
+                aria-current={index === activeSlide ? 'true' : undefined}
+              >
+                <span>{String(index + 1).padStart(2, '0')}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="hero-pause"
+            onClick={() => setSlideshowPaused((current) => !current)}
+            aria-label={slideshowPaused ? 'Play destination slideshow' : 'Pause destination slideshow'}
+          >
+            {slideshowPaused ? 'Play' : 'Pause'}
+          </button>
+        </div>
+
+        <span className="hero-scroll-note">Scroll to roam ↓</span>
+      </section>
+
+      <section className="home-about" aria-labelledby="home-about-title">
+        <div className="home-about-collage" aria-hidden="true">
+          <Img
+            className="home-about-photos"
+            src="/images/home/about/photo-stack.png"
+            alt=""
+          />
+          <Img
+            className="home-about-envelope"
+            src="/images/home/about/open-envelope.jpg"
+            alt=""
+          />
+        </div>
+
+        <div className="home-about-copy">
+          <span className="home-about-kicker">A note from Voyager</span>
+          <h2 id="home-about-title">
+            <span>About</span>
+            <span>Us</span>
+          </h2>
+          <p>
+            <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</span>
+            <span>Sed do eiusmod tempor incididunt ut labore et dolore.</span>
+            <span>Magna aliqua, ut enim ad minim veniam quis nostrud.</span>
+            <span>Exercitation ullamco laboris nisi ut aliquip ex ea commodo.</span>
+            <span>Duis aute irure dolor in reprehenderit in voluptate velit.</span>
+            <span>Esse cillum dolore eu fugiat nulla pariatur excepteur sint.</span>
+            <span>Occaecat cupidatat non proident, sunt in culpa qui officia.</span>
+            <span>Deserunt mollit anim id est laborum, softly and slowly.</span>
+          </p>
+        </div>
+
+        <div className="home-about-postcard" aria-hidden="true">
+          <Img src="/images/home/about/postcard.jpg" alt="" />
+        </div>
+      </section>
+
+      <section className="home-atlas" aria-labelledby="home-atlas-title">
+        <div className="home-atlas-heading">
+          <span>Three cities, one open invitation</span>
+          <h2 id="home-atlas-title">Where to next?</h2>
+        </div>
+        <div className="home-atlas-map" aria-hidden="true" />
+      </section>
+
+      <section className="handpicked-destinations" aria-labelledby="handpicked-title">
+        <div className="handpicked-heading">
+          <span className="handpicked-index">03 / Destinations</span>
+          <div>
+            <h2 id="handpicked-title">Handpicked Destinations</h2>
+            <p>
+              Our edit of places worth crossing the map for—chosen for their atmosphere, stories,
+              and the kind of moments that stay with you long after the journey home.
+            </p>
+          </div>
+          <div className="handpicked-controls" aria-label="Destination carousel controls">
+            <button type="button" onClick={() => scrollDestinations(-1)} aria-label="Previous destinations">
+              ←
+            </button>
+            <button type="button" onClick={() => scrollDestinations(1)} aria-label="Next destinations">
+              →
+            </button>
+          </div>
+        </div>
+
+        <div className="handpicked-track" ref={destinationsTrackRef}>
+          {HANDPICKED_DESTINATIONS.map((destination, index) => (
+            <article
+              className="destination-polaroid"
+              style={{ '--polaroid-tilt': `${index % 2 === 0 ? -1.4 : 1.4}deg` }}
+              key={destination.name}
+            >
+              <div className="destination-polaroid-image">
+                <Img src={destination.image} alt={`${destination.name} travel view`} />
+                <span>{String(index + 1).padStart(2, '0')}</span>
+              </div>
+              <div className="destination-polaroid-copy">
+                <h3>{destination.name}</h3>
+                <p>{destination.note}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="handpicked-footer">
+          <span>Drag to explore</span>
+          <Link to="/destinations">View all destinations ↗</Link>
+        </div>
+      </section>
+
+      <div className="marquee-container home-marquee">
         <div className="marquee-strip">
           {[0, 1].map((copy) =>
             marquee.map((phrase, index) => (
@@ -79,34 +306,6 @@ export default function Home() {
           )}
         </div>
       </div>
-
-      <section className="hero">
-        <div className="hero-background">
-          <Img src="/images/greek-islands.jpg" alt="Coastal sunrise over a quiet beach" />
-        </div>
-
-        <div className="hero-content">
-          <span className="hero-kicker">Wellness Travel for Solo Journeys</span>
-          <h1>From Sunrise to Sunset</h1>
-          <div className="hero-actions">
-            <Link to="/resort-spa">
-              <button className="btn btn-primary" type="button">
-                Explore Services<span>→</span>
-              </button>
-            </Link>
-            <Link to="/contact">
-              <button className="btn btn-outline" type="button">
-                Plan Your Trip<span>→</span>
-              </button>
-            </Link>
-          </div>
-        </div>
-
-        <div className="floating-object sun">SUN</div>
-        <div className="floating-object postcard">POST</div>
-        <div className="floating-object seashell">SHELL</div>
-        <div className="floating-object surfboard">SURF</div>
-      </section>
 
       {error ? (
         <section className="container home-state">

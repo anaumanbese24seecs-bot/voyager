@@ -65,7 +65,7 @@ export default function Navbar() {
   const linkClass = ({ isActive }) => (isActive ? 'active' : '');
 
   return (
-    <nav className="navbar" ref={navRef}>
+    <nav className={`navbar ${location.pathname === '/' ? 'navbar-home' : ''}`} ref={navRef}>
       <div className="container">
         <NavLink to="/" className="navbar-logo" end>
           VOYAGER
@@ -136,7 +136,7 @@ export default function Navbar() {
               </button>
               <div className="account-menu-panel">
                 <NavLink to="/profile">Profile &amp; preferences</NavLink>
-                <NavLink to="/trips">My Trips</NavLink>
+                <NavLink to="/my-voyages">My Voyages</NavLink>
                 <NavLink to="/bookings">Bookings</NavLink>
                 <NavLink to="/nearby">Explore nearby</NavLink>
                 <NavLink to="/notifications">
