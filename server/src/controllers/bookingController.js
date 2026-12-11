@@ -36,7 +36,14 @@ const getOwnedTrip = async (tripId, userId) => {
 
 const attachItineraryItem = async (booking, { trip, location, durationMinutes, notes }) => {
   if (!trip) return null;
-  const item = await ItineraryItem.create({
+
+  // Idempotent: if this booking is already represented on the itinerary, update
+  // that item rather than creating a duplicate entry.
+  const existing =
+    (booking.itineraryItem && (await ItineraryItem.findById(booking.itineraryItem))) ||
+    (await ItineraryItem.findOne({ booking: booking._id }));
+
+  const payload = {
     trip: trip._id,
     user: booking.user,
     date: booking.date,
@@ -50,14 +57,21 @@ const attachItineraryItem = async (booking, { trip, location, durationMinutes, n
     estimatedCost: booking.totalCost,
     expenseCategory: EXPENSE_BY_TYPE[booking.type] || 'other',
     booking: booking._id,
-    status: booking.status === 'confirmed' ? 'confirmed' : 'pending',
+    status: booking.status === 'confirmed' ? 'confirmed' : booking.status === 'cancelled' ? 'cancelled' : 'pending',
     notes: notes || '',
     sourceModel: booking.serviceModel || 'Booking',
     sourceId: booking.service || booking._id,
     isExternal: booking.type === 'external',
-  });
-  booking.itineraryItem = item._id;
-  await booking.save();
+  };
+
+  const item = existing
+    ? await ItineraryItem.findByIdAndUpdate(existing._id, payload, { new: true })
+    : await ItineraryItem.create(payload);
+
+  if (!booking.itineraryItem || String(booking.itineraryItem) !== String(item._id)) {
+    booking.itineraryItem = item._id;
+    await booking.save();
+  }
   return item;
 };
 
