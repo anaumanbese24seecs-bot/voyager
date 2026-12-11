@@ -8,14 +8,14 @@
   /* ---- Colour System (Visual Design Guide) ---- */
   --color-cream: #F4EBDD;
   --color-warm-paper: #E9DCC7;
-  --color-tomato-red: #D94B3F;
+  --color-tomato-red: #B93A2F;
   --color-golden-mustard: #D5A72E;
   --color-deep-espresso: #342820;
-  --color-olive-green: #777C53;
-  --color-mediterranean-blue: #557E92;
+  --color-olive-green: #62673F;
+  --color-mediterranean-blue: #416478;
   --color-soft-seafoam: #A9BDAA;
   --color-white: #FFFFFF;
-  --color-primary: #D94B3F;
+  --color-primary: #B93A2F;
 
   /* ---- Typography (Visual Design Guide) ---- */
   --font-display-primary: 'Playfair Display', serif;
@@ -1610,6 +1610,7 @@ footer {
   box-shadow: var(--shadow-lg);
 }
 
+.contact-form h1,
 .contact-form h2 {
   font-size: 2.25rem;
   margin-bottom: var(--spacing-lg);

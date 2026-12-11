@@ -23,8 +23,11 @@ export default function Layout() {
 
   return (
     <>
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
       <Navbar />
-      <main className="site-main">
+      <main className="site-main" id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
       <Footer />
