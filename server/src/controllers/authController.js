@@ -75,6 +75,26 @@ export const updateMe = asyncHandler(async (req, res) => {
     user.notificationPreferences = { ...current, ...req.body.notificationPreferences };
   }
 
+  if (req.body.budgetPreference) {
+    const current = user.budgetPreference?.toObject
+      ? user.budgetPreference.toObject()
+      : user.budgetPreference || {};
+    const incoming = req.body.budgetPreference;
+    const min = incoming.min !== undefined ? Number(incoming.min) : Number(current.min || 0);
+    const max = incoming.max !== undefined ? Number(incoming.max) : Number(current.max || 0);
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max < 0) {
+      throw new ApiError(422, 'Budget values must be zero or more.');
+    }
+    if (max > 0 && max < min) {
+      throw new ApiError(422, 'The maximum budget must be greater than or equal to the minimum.');
+    }
+    user.budgetPreference = {
+      min,
+      max,
+      currency: incoming.currency || current.currency || 'PKR',
+    };
+  }
+
   await user.save();
   sendSuccess(res, { user: user.toSafeJSON() }, 'Your profile has been updated.');
 });
