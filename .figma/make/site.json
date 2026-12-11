@@ -1,0 +1,10 @@
+{
+  "description": "The app’s purpose and audience are not specified; the repository setup request only prepares live and deployment previews.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
