@@ -1,6 +1,7 @@
 import app from './app.js';
 import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
+import { startReminderScheduler } from './services/notificationScheduler.js';
 
 const start = async () => {
   try {
@@ -10,6 +11,7 @@ const start = async () => {
       console.log(`Voyager API listening on http://localhost:${env.port}`);
       // eslint-disable-next-line no-console
       console.log(`Environment: ${env.nodeEnv} · Client: ${env.clientUrl}`);
+      startReminderScheduler();
     });
   } catch (error) {
     // eslint-disable-next-line no-console
