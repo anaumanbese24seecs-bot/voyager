@@ -2,29 +2,33 @@ import Notification from '../models/Notification.js';
 import Booking from '../models/Booking.js';
 import ItineraryItem from '../models/ItineraryItem.js';
 import Trip from '../models/Trip.js';
+import DepartureEstimate from '../models/DepartureEstimate.js';
 import { env } from '../config/env.js';
 import { getForecastForDate } from './weatherService.js';
-import { getRouteDurationMinutes } from './placesService.js';
+import { getTrafficAwareRoute } from './trafficService.js';
 import { formatDate } from '../utils/dates.js';
 
 const HOUR = 3600000;
+const DEPARTURE_CHANGE_THRESHOLD_MINUTES = 5;
 
-const buildChannels = (user, type) => {
+const pushConfigured = () => Boolean(env.vapid.publicKey && env.vapid.privateKey);
+
+const buildChannels = (user) => {
   const prefs = user.travelPreferences?.alertChannels || {};
   const notificationPrefs = user.notificationPreferences || {};
-  const whatsappWanted =
-    (prefs.whatsapp || false) && notificationPrefs.bookingReminders !== false;
   const channels = [
     {
       channel: 'inApp',
       status: 'sent',
       sentAt: new Date(),
+      attempts: 1,
+      lastAttemptAt: new Date(),
       detail: 'Delivered to the in-app notification centre.',
     },
     {
       channel: 'calendar',
-      status: 'pending',
-      detail: 'Download the Voyager .ics calendar file to add this reminder to any calendar app.',
+      status: 'ready',
+      detail: 'Available immediately as an .ics calendar download from the notification centre or trip page.',
     },
   ];
 
@@ -32,16 +36,28 @@ const buildChannels = (user, type) => {
     channels.push({
       channel: 'email',
       status: 'skipped',
-      detail: 'Email delivery is not configured in this deployment. In-app delivery is the working fallback.',
+      detail:
+        'Email delivery is not configured in this deployment. In-app delivery and the .ics download are the working fallbacks.',
     });
   }
 
+  if (prefs.browserPush) {
+    channels.push({
+      channel: 'browserPush',
+      status: pushConfigured() ? 'pending' : 'skipped',
+      detail: pushConfigured()
+        ? 'Queued for the browser push service; the scheduler will deliver it at the scheduled time.'
+        : 'Browser push is not configured (VAPID keys are missing). In-app delivery remains available.',
+    });
+  }
+
+  const whatsappWanted = (prefs.whatsapp || false) && notificationPrefs.bookingReminders !== false;
   if (whatsappWanted) {
     channels.push({
       channel: 'whatsapp',
       status: env.whatsapp.enabled ? 'pending' : 'skipped',
       detail: env.whatsapp.enabled
-        ? 'WhatsApp Business API is configured; the approved template message is queued for this reminder.'
+        ? 'WhatsApp Business API is configured; the approved template will be sent by the reminder scheduler.'
         : 'WhatsApp Business API credentials are not configured. In-app notifications remain available; see the README for the integration path.',
     });
   }
@@ -50,7 +66,7 @@ const buildChannels = (user, type) => {
 };
 
 const createIfNew = async (user, payload) => {
-  const channels = buildChannels(user, payload.type);
+  const channels = buildChannels(user);
   try {
     await Notification.updateOne(
       { dedupeKey: payload.dedupeKey },
@@ -68,10 +84,7 @@ const createIfNew = async (user, payload) => {
   }
 };
 
-const clampScheduled = (date) => {
-  const now = Date.now();
-  return new Date(Math.max(date.getTime(), now));
-};
+const clampScheduled = (date) => new Date(Math.max(date.getTime(), Date.now()));
 
 const combineDateTime = (date, time = '09:00') => {
   const d = new Date(date);
@@ -79,26 +92,108 @@ const combineDateTime = (date, time = '09:00') => {
   return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m, 0));
 };
 
+const describeRoute = (route) => {
+  if (!route) return 'Route time unavailable.';
+  if (route.liveTraffic) {
+    return `Live traffic adds about ${route.trafficDelayMinutes} minutes to a ${route.routeMinutes}-minute drive (TomTom).`;
+  }
+  return `Route estimate is about ${route.routeMinutes} minutes (OSRM; live traffic is not configured).`;
+};
+
 const departureAdvice = async (item, trip) => {
   const from = trip.accommodation?.coordinates;
   const to = item.location?.coordinates;
   if (!from?.lat || !to?.lat) return null;
-  const [routeMinutes, forecast] = await Promise.all([
-    getRouteDurationMinutes(from, to),
+
+  const [route, forecast] = await Promise.all([
+    getTrafficAwareRoute(from, to),
     getForecastForDate(from.lat, from.lng, item.date),
   ]);
-  if (!routeMinutes) return null;
+  if (!route) return null;
+
   const probability = forecast.day?.precipitationProbability ?? 0;
   const buffer = probability >= 60 ? 20 : probability >= 30 ? 10 : 5;
   const start = combineDateTime(item.date, item.startTime);
-  const leaveAt = new Date(start.getTime() - (routeMinutes + buffer) * 60000);
+  const leaveAt = new Date(start.getTime() - (route.routeMinutes + buffer) * 60000);
+
   return {
-    routeMinutes,
+    routeMinutes: route.routeMinutes,
+    trafficDelayMinutes: route.trafficDelayMinutes,
+    liveTraffic: route.liveTraffic,
+    source: route.source,
+    routeNotice: route.notice,
     buffer,
     probability,
     forecast: forecast.day?.description || 'forecast unavailable',
     leaveAt,
   };
+};
+
+const recordDepartureChange = async (user, item, trip, advice) => {
+  const existing = await DepartureEstimate.findOne({ user: user._id, itineraryItem: item._id });
+  const leaveLabel = advice.leaveAt.toISOString().slice(11, 16);
+
+  if (!existing) {
+    await DepartureEstimate.create({
+      user: user._id,
+      trip: trip._id,
+      itineraryItem: item._id,
+      leaveAt: advice.leaveAt,
+      routeMinutes: advice.routeMinutes,
+      trafficDelayMinutes: advice.trafficDelayMinutes,
+      bufferMinutes: advice.buffer,
+      source: advice.source,
+      liveTraffic: advice.liveTraffic,
+      weatherProbability: advice.probability,
+      weatherDescription: advice.forecast,
+      lastCheckedAt: new Date(),
+    });
+    return { changed: false, firstEstimate: true };
+  }
+
+  const differenceMinutes = Math.round((advice.leaveAt.getTime() - existing.leaveAt.getTime()) / 60000);
+  const previousLeaveAt = existing.leaveAt;
+
+  existing.previousLeaveAt = previousLeaveAt;
+  existing.leaveAt = advice.leaveAt;
+  existing.routeMinutes = advice.routeMinutes;
+  existing.trafficDelayMinutes = advice.trafficDelayMinutes;
+  existing.bufferMinutes = advice.buffer;
+  existing.source = advice.source;
+  existing.liveTraffic = advice.liveTraffic;
+  existing.weatherProbability = advice.probability;
+  existing.weatherDescription = advice.forecast;
+  existing.lastCheckedAt = new Date();
+  await existing.save();
+
+  if (Math.abs(differenceMinutes) < DEPARTURE_CHANGE_THRESHOLD_MINUTES) {
+    return { changed: false, differenceMinutes, previousLeaveAt };
+  }
+
+  const direction = differenceMinutes > 0 ? 'later' : 'earlier';
+  await createIfNew(user, {
+    type: 'departure_change',
+    title: `Departure time changed for ${item.title}`,
+    body: `Your advised departure moved ${Math.abs(differenceMinutes)} minutes ${direction}: from ${previousLeaveAt
+      .toISOString()
+      .slice(11, 16)} UTC to ${leaveLabel} UTC. ${describeRoute(advice)} Forecast: ${advice.forecast} (${advice.probability}% precipitation probability).`,
+    relatedTrip: trip._id,
+    relatedItineraryItem: item._id,
+    scheduledFor: new Date(),
+    dedupeKey: `departure-change:${item._id}:${advice.leaveAt.toISOString()}`,
+    meta: {
+      previousLeaveAt,
+      leaveAt: advice.leaveAt,
+      differenceMinutes,
+      source: advice.source,
+      liveTraffic: advice.liveTraffic,
+      trafficDelayMinutes: advice.trafficDelayMinutes,
+      routeMinutes: advice.routeMinutes,
+      precipitationProbability: advice.probability,
+    },
+  });
+
+  return { changed: true, differenceMinutes, previousLeaveAt };
 };
 
 export const syncUserNotifications = async (user) => {
@@ -170,23 +265,33 @@ export const syncUserNotifications = async (user) => {
       });
     }
 
-    if (prefs.departureReminders !== false && ['transport', 'external', 'activity', 'spa'].includes(item.type)) {
+    if (
+      prefs.departureReminders !== false &&
+      ['transport', 'external', 'activity', 'spa'].includes(item.type) &&
+      start.getTime() - now.getTime() <= 7 * 86400000
+    ) {
       const advice = await departureAdvice(item, trip);
       if (advice) {
+        const change = await recordDepartureChange(user, item, trip, advice);
         await createIfNew(user, {
           type: 'departure_reminder',
           title: `Departure advice: ${item.title}`,
           body: `Plan to leave ${trip.accommodation?.name || 'your accommodation'} around ${advice.leaveAt
             .toISOString()
-            .slice(11, 16)} UTC. Route time is about ${advice.routeMinutes} minutes with a ${advice.buffer}-minute buffer. Forecast: ${advice.forecast} (${advice.probability}% precipitation probability). This is an estimate, not live traffic.`,
+            .slice(11, 16)} UTC. ${describeRoute(advice)} A ${advice.buffer}-minute weather buffer is included. Forecast: ${advice.forecast} (${advice.probability}% precipitation probability).`,
           relatedTrip: trip._id,
           relatedItineraryItem: item._id,
           scheduledFor: clampScheduled(new Date(start.getTime() - 4 * HOUR)),
-          dedupeKey: `departure:${item._id}:${advice.buffer}`,
+          dedupeKey: `departure:${item._id}:v2`,
           meta: {
             routeMinutes: advice.routeMinutes,
+            trafficDelayMinutes: advice.trafficDelayMinutes,
+            liveTraffic: advice.liveTraffic,
+            source: advice.source,
             buffer: advice.buffer,
             precipitationProbability: advice.probability,
+            leaveAt: advice.leaveAt,
+            previousLeaveAt: change.previousLeaveAt || null,
           },
         });
       }
@@ -199,7 +304,11 @@ export const syncUserNotifications = async (user) => {
 export const notifyBookingStatus = async (booking, status, note = '') => {
   const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
   await createIfNew(
-    { _id: booking.user, travelPreferences: { alertChannels: { inApp: true } }, notificationPreferences: {} },
+    {
+      _id: booking.user,
+      travelPreferences: { alertChannels: { inApp: true } },
+      notificationPreferences: {},
+    },
     {
       type: 'booking_update',
       title: `Booking ${statusLabel.toLowerCase()}: ${booking.serviceName}`,
@@ -214,3 +323,13 @@ export const notifyBookingStatus = async (booking, status, note = '') => {
     }
   );
 };
+
+export const reminderCapabilities = () => ({
+  inApp: true,
+  calendar: true,
+  browserPush: pushConfigured(),
+  whatsapp: Boolean(env.whatsapp.enabled && env.whatsapp.phoneNumberId && env.whatsapp.accessToken),
+  email: false,
+  schedulerEnabled: env.scheduler.enabled,
+  liveTraffic: Boolean(env.tomtomApiKey && env.externalApisEnabled),
+});
