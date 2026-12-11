@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Img from '../components/Img';
 import Modal from '../components/Modal';
+import ReviewSection from '../components/ReviewSection';
 import { ErrorPanel, FieldError, Loader, StatusBadge } from '../components/UI';
 import { useApi } from '../hooks/useApi';
 import { useToast } from '../context/ToastContext';
@@ -570,6 +571,8 @@ export default function TripDashboard() {
             </div>
           )}
         </section>
+
+        <ReviewSection targetType="Trip" targetId={trip._id} onReviewChange={refetch} />
       </div>
 
       <Modal open={addOpen} title="Add to your itinerary" onClose={() => setAddOpen(false)} size="md">
