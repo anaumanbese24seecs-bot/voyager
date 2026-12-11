@@ -2,9 +2,15 @@ import mongoose from 'mongoose';
 
 const channelSchema = new mongoose.Schema(
   {
-    channel: { type: String, enum: ['inApp', 'email', 'calendar', 'whatsapp'], required: true },
-    status: { type: String, enum: ['pending', 'sent', 'skipped', 'failed'], default: 'pending' },
+    channel: {
+      type: String,
+      enum: ['inApp', 'email', 'calendar', 'whatsapp', 'browserPush'],
+      required: true,
+    },
+    status: { type: String, enum: ['pending', 'sent', 'ready', 'skipped', 'failed'], default: 'pending' },
     sentAt: { type: Date },
+    lastAttemptAt: { type: Date },
+    attempts: { type: Number, default: 0, min: 0 },
     detail: { type: String, default: '' },
   },
   { _id: false }
@@ -15,7 +21,14 @@ const notificationSchema = new mongoose.Schema(
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     type: {
       type: String,
-      enum: ['booking_reminder', 'itinerary_reminder', 'departure_reminder', 'booking_update', 'system'],
+      enum: [
+        'booking_reminder',
+        'itinerary_reminder',
+        'departure_reminder',
+        'departure_change',
+        'booking_update',
+        'system',
+      ],
       required: true,
       index: true,
     },
@@ -35,5 +48,6 @@ const notificationSchema = new mongoose.Schema(
 );
 
 notificationSchema.index({ user: 1, scheduledFor: -1 });
+notificationSchema.index({ scheduledFor: 1, 'channels.channel': 1, 'channels.status': 1 });
 
 export default mongoose.model('Notification', notificationSchema);
