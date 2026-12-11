@@ -19,9 +19,22 @@ const WEATHER_CODES = {
   80: 'Rain showers',
   81: 'Heavy showers',
   82: 'Violent showers',
+  85: 'Snow showers',
+  86: 'Heavy snow showers',
   95: 'Thunderstorm',
   96: 'Thunderstorm with hail',
   99: 'Severe thunderstorm',
+};
+
+const describeCode = (code) => {
+  if (WEATHER_CODES[code]) return WEATHER_CODES[code];
+  const value = Number(code);
+  if (!Number.isFinite(value)) return 'Mixed conditions';
+  if (value >= 80) return 'Showers';
+  if (value >= 60) return 'Rain';
+  if (value >= 50) return 'Drizzle';
+  if (value >= 45) return 'Fog';
+  return 'Mixed conditions';
 };
 
 const demoWeather = (lat, lng) => {
@@ -91,7 +104,7 @@ export const getWeather = async (lat, lng) => {
         temperature: data.current?.temperature_2m,
         apparentTemperature: data.current?.apparent_temperature,
         weatherCode: data.current?.weather_code,
-        description: WEATHER_CODES[data.current?.weather_code] || 'Current conditions',
+        description: describeCode(data.current?.weather_code),
         windSpeed: data.current?.wind_speed_10m,
         precipitationProbability: data.current?.precipitation_probability,
       },
@@ -100,7 +113,7 @@ export const getWeather = async (lat, lng) => {
         max: data.daily.temperature_2m_max?.[i],
         min: data.daily.temperature_2m_min?.[i],
         weatherCode: data.daily.weather_code?.[i],
-        description: WEATHER_CODES[data.daily.weather_code?.[i]] || 'Forecast',
+        description: describeCode(data.daily.weather_code?.[i]),
         precipitationProbability: data.daily.precipitation_probability_max?.[i],
         windSpeed: data.daily.wind_speed_10m_max?.[i],
       })),
