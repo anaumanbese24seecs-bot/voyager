@@ -33,7 +33,7 @@ export default function Itinerary() {
               all in one place.
             </p>
           </div>
-          <EmptyState title="No trip in the journal yet" actionLabel="Create your first trip" actionTo="/trips?new=1">
+          <EmptyState title="No trip in the journal yet" actionLabel="Create your first trip" actionTo="/my-voyages/new">
             <p>
               Choose a destination and dates, set a budget and begin adding the spa rituals, walks and
               tables you want to remember.
@@ -49,5 +49,5 @@ export default function Itinerary() {
     trips.find((trip) => trip.status === 'upcoming') ||
     trips[0];
 
-  return <Navigate to={`/trips/${preferred._id}`} replace />;
+  return <Navigate to={`/my-voyages/trips/${preferred._id}`} replace />;
 }

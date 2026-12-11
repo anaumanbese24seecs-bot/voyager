@@ -37,7 +37,7 @@ export default function useAddToTrip() {
     const trip = chooseTrip(trips);
     if (!trip) {
       showToast('Create a trip first, then add experiences to it.', 'info');
-      navigate('/trips?new=1');
+      navigate('/my-voyages/new');
       return null;
     }
     return trip;
