@@ -75,6 +75,12 @@ export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [slideshowPaused, setSlideshowPaused] = useState(false);
   const destinationsTrackRef = useRef(null);
+  const aboutSectionRef = useRef(null);
+  const handpickedRef = useRef(null);
+  const [aboutProgress, setAboutProgress] = useState(0);
+  const [handpickedEntrance, setHandpickedEntrance] = useState(0);
+  const [handpickedCarousel, setHandpickedCarousel] = useState(0);
+  const [aboutLetterPressed, setAboutLetterPressed] = useState(false);
 
   const destinations = data?.destinations || [];
   const experiences = data?.featuredExperiences || [];
@@ -135,14 +141,129 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, [slideshowPaused]);
 
+  useEffect(() => {
+    const el = aboutSectionRef.current;
+    if (!el) return undefined;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      if (reducedMotion.matches) {
+        setAboutProgress(1);
+        return;
+      }
+
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+
+      // Scroll-linked progress: 0 before the section enters, 1 once it settles.
+      // Reverses naturally when scrolling back out in either direction.
+      const enter = (vh - rect.top) / (vh * 0.55);
+      const leave = (rect.bottom) / (vh * 0.55);
+      const next = Math.min(1, Math.max(0, Math.min(enter, leave)));
+      setAboutProgress((prev) => (Math.abs(prev - next) < 0.001 ? prev : next));
+    };
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  // Handpicked section: stage 1 (heading + carousel entrance) and stage 2
+  // (horizontal carousel) share one scroll-driven progress value, so the two
+  // entrances overlap exactly and hand off without a jump.
+  useEffect(() => {
+    const el = handpickedRef.current;
+    if (!el) return undefined;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      if (reducedMotion.matches) {
+        setHandpickedEntrance(1);
+        // Enough progress to open the stack without hiding the first cards.
+        setHandpickedCarousel(0.34);
+        return;
+      }
+
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const stickyTravel = Math.max(1, el.offsetHeight - vh);
+
+      // Entrance starts when the section is still low in the viewport and
+      // finishes exactly when it pins at the top (rect.top === 0). This makes
+      // the heading/carousel visibly travel from bottom to top with the scroll.
+      const enterStart = vh * 0.8;
+      const entrance = (enterStart - rect.top) / enterStart;
+
+      // Horizontal stage starts only after entrance settles, while the section
+      // is pinned; vertical scrolling then opens/slides the card strip.
+      const carousel = -rect.top / Math.max(1, stickyTravel);
+
+      const nextEntrance = Math.min(1, Math.max(0, entrance));
+      const nextCarousel = Math.min(1, Math.max(0, carousel));
+      setHandpickedEntrance((prev) => (Math.abs(prev - nextEntrance) < 0.001 ? prev : nextEntrance));
+      setHandpickedCarousel((prev) => (Math.abs(prev - nextCarousel) < 0.001 ? prev : nextCarousel));
+    };
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
   const currentSlide = HERO_SLIDES[activeSlide];
   const scrollDestinations = (direction) => {
-    const track = destinationsTrackRef.current;
-    if (!track) return;
-    track.scrollBy({
-      left: direction * Math.min(track.clientWidth * 0.82, 760),
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
+    // Manual buttons drive the same progress value used by vertical scrolling,
+    // so the stack opening and strip movement stay in sync.
+    setHandpickedCarousel((current) => Math.min(1, Math.max(0, current + direction * 0.25)));
+  };
+
+  const clamp01 = (value) => Math.min(1, Math.max(0, value));
+  const easeOut = (value) => 1 - Math.pow(1 - value, 3);
+  const aboutShift = (start, end, distance) => {
+    const t = easeOut(clamp01((aboutProgress - start) / (end - start)));
+    return `${(1 - t) * distance}px`;
+  };
+
+  const aboutTitleStyle = {
+    transform: `translateY(calc(${aboutShift(0.08, 0.8, 34)} + var(--heading-shift, 0px)))`,
+  };
+  const aboutTextStyle = { transform: `translateY(${aboutShift(0.22, 0.92, 26)})` };
+  const aboutLeftStyle = { transform: `translateY(${aboutShift(0.02, 0.8, 40)})` };
+  const aboutRightStyle = { transform: `translateY(${aboutShift(0.1, 0.86, 34)})` };
+
+  // Entrance vars: section pins at top; CSS moves heading bottom -> top and
+  // the card stack bottom-right -> centre. Stage 2 vars then open/slide cards.
+  const handpickedEnter = easeOut(clamp01(handpickedEntrance));
+  const handpickedOpen = clamp01(handpickedCarousel * 3);
+  const handpickedSectionStyle = {
+    '--handpicked-enter': handpickedEnter,
+    '--carousel-open': handpickedOpen,
+    '--carousel-progress': handpickedCarousel,
   };
 
   return (
@@ -205,40 +326,43 @@ export default function Home() {
         <span className="hero-scroll-note">Scroll to roam ↓</span>
       </section>
 
-      <section className="home-about" aria-labelledby="home-about-title">
-        <div className="home-about-collage" aria-hidden="true">
+      <section className="home-about" aria-labelledby="home-about-title" ref={aboutSectionRef}>
+        <div className={`home-about-collage${aboutLetterPressed ? ' is-letter-pressed' : ''}`} style={aboutLeftStyle}>
           <Img
             className="home-about-photos"
             src="/images/home/about/photo-stack.png"
             alt=""
           />
-          <Img
-            className="home-about-envelope"
-            src="/images/home/about/open-envelope.jpg"
-            alt=""
-          />
+          <button
+            type="button"
+            className={`home-about-envelope-hit${aboutLetterPressed ? ' is-pressed' : ''}`}
+            aria-label="Move letter"
+            aria-pressed={aboutLetterPressed}
+            onClick={() => setAboutLetterPressed((current) => !current)}
+          >
+            <Img
+              className="home-about-envelope"
+              src="/images/home/about/open-envelope.png"
+              alt=""
+            />
+          </button>
         </div>
 
         <div className="home-about-copy">
-          <span className="home-about-kicker">A note from Voyager</span>
-          <h2 id="home-about-title">
+          <h2 id="home-about-title" className="home-about-title-animate" style={aboutTitleStyle}>
             <span>About</span>
             <span>Us</span>
           </h2>
-          <p>
-            <span>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</span>
-            <span>Sed do eiusmod tempor incididunt ut labore et dolore.</span>
-            <span>Magna aliqua, ut enim ad minim veniam quis nostrud.</span>
-            <span>Exercitation ullamco laboris nisi ut aliquip ex ea commodo.</span>
-            <span>Duis aute irure dolor in reprehenderit in voluptate velit.</span>
-            <span>Esse cillum dolore eu fugiat nulla pariatur excepteur sint.</span>
-            <span>Occaecat cupidatat non proident, sunt in culpa qui officia.</span>
-            <span>Deserunt mollit anim id est laborum, softly and slowly.</span>
+          <p className="home-about-text" style={aboutTextStyle}>
+            We believe the best journeys begin with understanding what you need, not just where you want to go.<br />
+            Voyager was created to make travel feel less like planning and more like living. From discovering destinations and finding the perfect stay to planning activities, booking experiences, organizing your itinerary, setting reminders, and keeping track of your travel plans, we bring everything together in one place.<br />
+            Less time juggling tabs, more time looking forward to the moments that matter.
           </p>
         </div>
 
-        <div className="home-about-postcard" aria-hidden="true">
-          <Img src="/images/home/about/postcard.jpg" alt="" />
+        <div className="home-about-postcard home-about-postcard-stack" style={aboutRightStyle} aria-hidden="true">
+          <Img className="home-about-postcard-base" src="/images/home/about/postcard.jpg" alt="" />
+          <Img className="home-about-postcard-top" src="/images/postcardsectionplaceholder.jpg" alt="" />
         </div>
       </section>
 
@@ -250,50 +374,57 @@ export default function Home() {
         <div className="home-atlas-map" aria-hidden="true" />
       </section>
 
-      <section className="handpicked-destinations" aria-labelledby="handpicked-title">
-        <div className="handpicked-heading">
-          <span className="handpicked-index">03 / Destinations</span>
-          <div>
-            <h2 id="handpicked-title">Handpicked Destinations</h2>
-            <p>
-              Our edit of places worth crossing the map for—chosen for their atmosphere, stories,
-              and the kind of moments that stay with you long after the journey home.
-            </p>
+      <div className="handpicked-scroll" ref={handpickedRef}>
+        <section className="handpicked-destinations" aria-labelledby="handpicked-title" style={handpickedSectionStyle}>
+          <div className="handpicked-heading">
+            <span className="handpicked-index">03 / Destinations</span>
+            <div>
+              <h2 id="handpicked-title">Handpicked Destinations</h2>
+              <p>
+                Our edit of places worth crossing the map for?chosen for their atmosphere, stories,
+                and the kind of moments that stay with you long after the journey home.
+              </p>
+            </div>
+            <div className="handpicked-controls" aria-label="Destination carousel controls">
+              <button type="button" onClick={() => scrollDestinations(-1)} aria-label="Previous destinations">
+                ?
+              </button>
+              <button type="button" onClick={() => scrollDestinations(1)} aria-label="Next destinations">
+                ?
+              </button>
+            </div>
           </div>
-          <div className="handpicked-controls" aria-label="Destination carousel controls">
-            <button type="button" onClick={() => scrollDestinations(-1)} aria-label="Previous destinations">
-              ←
-            </button>
-            <button type="button" onClick={() => scrollDestinations(1)} aria-label="Next destinations">
-              →
-            </button>
+
+          <div className="handpicked-carousel-stage">
+            <div className="handpicked-track" ref={destinationsTrackRef}>
+              <div className="handpicked-track-inner">
+                {HANDPICKED_DESTINATIONS.map((destination, index) => (
+                  <div className="handpicked-card-slot" style={{ '--card-index': index }} key={destination.name}>
+                    <article
+                      className="destination-polaroid"
+                      style={{ '--polaroid-tilt': `${index % 2 === 0 ? -1.4 : 1.4}deg` }}
+                    >
+                      <div className="destination-polaroid-image">
+                        <Img src={destination.image} alt={`${destination.name} travel view`} />
+                        <span>{String(index + 1).padStart(2, '0')}</span>
+                      </div>
+                      <div className="destination-polaroid-copy">
+                        <h3>{destination.name}</h3>
+                        <p>{destination.note}</p>
+                      </div>
+                    </article>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
 
-        <div className="handpicked-track" ref={destinationsTrackRef}>
-          {HANDPICKED_DESTINATIONS.map((destination, index) => (
-            <article
-              className="destination-polaroid"
-              style={{ '--polaroid-tilt': `${index % 2 === 0 ? -1.4 : 1.4}deg` }}
-              key={destination.name}
-            >
-              <div className="destination-polaroid-image">
-                <Img src={destination.image} alt={`${destination.name} travel view`} />
-                <span>{String(index + 1).padStart(2, '0')}</span>
-              </div>
-              <div className="destination-polaroid-copy">
-                <h3>{destination.name}</h3>
-                <p>{destination.note}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="handpicked-footer">
-          <span>Drag to explore</span>
-          <Link to="/destinations">View all destinations ↗</Link>
-        </div>
-      </section>
+          <div className="handpicked-footer">
+            <span>Drag to explore</span>
+            <Link to="/destinations">View all destinations ?</Link>
+          </div>
+        </section>
+      </div>
 
       <div className="marquee-container home-marquee">
         <div className="marquee-strip">

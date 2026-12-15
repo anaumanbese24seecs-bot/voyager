@@ -1,17 +1,28 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { useLenis } from 'lenis/react';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import { useAuth } from '../context/AuthContext';
+import useHeadingParallax from '../hooks/useHeadingParallax';
 import api from '../api/client';
 
 export default function Layout() {
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
+  const lenis = useLenis();
+
+  useHeadingParallax(location.pathname);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [location.pathname]);
+    // Reset scroll on route changes. Prefer Lenis when available so it stays
+    // in sync with the smooth-scroll instance; fall back to native scroll.
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true, force: true, lock: false });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [location.pathname, lenis]);
 
   useEffect(() => {
     if (!isAuthenticated || !user) return;
