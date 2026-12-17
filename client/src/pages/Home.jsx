@@ -346,6 +346,13 @@ export default function Home() {
               alt=""
             />
           </button>
+          {/* Front pocket of the same envelope, drawn over the photos so they look tucked inside it. */}
+          <Img
+            className="home-about-envelope-front"
+            src="/images/home/about/open-envelope.png"
+            alt=""
+            aria-hidden="true"
+          />
         </div>
 
         <div className="home-about-copy">
@@ -519,25 +526,6 @@ export default function Home() {
               <div className="journal-media">
                 <Img src="/images/guide-hunza.jpg" alt="Hunza valley in autumn" />
                 <span className="handwritten">a summer somewhere</span>
-              </div>
-            </div>
-          </section>
-
-          <section className="cta-section">
-            <div className="cta-content">
-              <h2>Your next story is out there.</h2>
-              <p>Start building your personalized wellness itinerary today.</p>
-              <div className="cta-actions">
-                <Link to="/resort-spa">
-                  <button className="btn btn-primary" type="button">
-                    Begin Your Journey<span>→</span>
-                  </button>
-                </Link>
-                <Link to="/contact">
-                  <button className="btn btn-outline" type="button">
-                    Plan Your Trip<span>→</span>
-                  </button>
-                </Link>
               </div>
             </div>
           </section>

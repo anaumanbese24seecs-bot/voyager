@@ -3595,12 +3595,11 @@
 .home-about {
   position: relative;
   isolation: isolate;
-  min-height: clamp(540px, 54vw, 760px);
   display: grid;
   grid-template-columns: minmax(220px, 0.8fr) minmax(360px, 1.15fr) minmax(220px, 0.8fr);
   align-items: center;
   gap: clamp(0.75rem, 1.6vw, 2rem);
-  padding: clamp(2.75rem, 4.5vw, 4.25rem) clamp(1.25rem, 4vw, 4.5rem);
+  padding: 2cm clamp(1.25rem, 4vw, 4.5rem);
   overflow: hidden;
   background-color: #f7f2e8;
   background-image:
@@ -3633,9 +3632,13 @@
 }
 
 .home-about-collage {
+  /* One size drives both images so the envelope always sits directly under the photo stack.
+     photo-stack.png is square (cards fill ~11%-89% of its height); open-envelope.png is 553x585. */
+  --about-w: clamp(260px, 30vw, 480px);
+  --about-envelope-top: calc(var(--about-w) * 0.17);
   position: relative;
-  align-self: stretch;
-  min-height: 460px;
+  align-self: center;
+  height: calc(var(--about-envelope-top) + var(--about-w) * 1.058);
   opacity: 1;
   will-change: transform;
 }
@@ -3648,35 +3651,35 @@
 }
 
 .home-about-photos {
-  z-index: 3;
-  width: clamp(260px, 30vw, 480px);
-  top: 10%;
-  left: 0;
+  z-index: 2;
+  width: var(--about-w);
+  /* Cards are centred over the envelope's paper; their bottom edge ends inside the pocket. */
+  top: calc(var(--about-w) * -0.04);
+  left: calc(var(--about-w) * -0.055);
   right: auto;
-  transform: rotate(-4deg);
+  transform: rotate(-2deg);
   filter: saturate(0.9) sepia(0.08);
   opacity: 1;
-  transition: top 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Hovering pulls the photos part-way out of the envelope. */
 .home-about-collage:hover .home-about-photos {
-  top: -2%;
-  transform: rotate(-4deg) translateY(0);
+  transform: rotate(-2deg) translateY(-12%);
 }
 
 .home-about-envelope-hit {
   position: absolute;
   left: 0;
   right: auto;
-  /* Sits directly underneath photo-stack.png (same left/top, just below it). */
-  top: calc(10% + clamp(260px, 30vw, 480px) - 3%);
-  width: clamp(260px, 30vw, 480px);
+  top: var(--about-envelope-top);
+  width: var(--about-w);
   padding: 0;
   margin: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-  z-index: 2;
+  z-index: 1;
   line-height: 0;
   transition: transform 260ms ease;
 }
@@ -3698,6 +3701,25 @@
   transform: rotate(3deg);
   filter: saturate(0.86) contrast(1.04);
   opacity: 1;
+}
+
+/* The same envelope image again, cut down to its front pocket and laid over the photos,
+   so the bottom of the photo stack looks tucked inside the letter. */
+.home-about-collage .home-about-envelope-front {
+  z-index: 3;
+  top: var(--about-envelope-top);
+  left: 0;
+  width: var(--about-w);
+  height: auto;
+  transform: rotate(3deg);
+  filter: saturate(0.86) contrast(1.04);
+  clip-path: polygon(0% 31.5%, 33.5% 61%, 60% 60.5%, 87% 37%, 100% 37.5%, 100% 100%, 0% 100%);
+  pointer-events: none;
+  transition: transform 260ms ease;
+}
+
+.home-about-collage.is-letter-pressed .home-about-envelope-front {
+  transform: translateY(10px) rotate(3deg);
 }
 
 .home-about-copy {
@@ -4315,7 +4337,7 @@
     min-height: auto;
     grid-template-columns: 1fr;
     gap: 0;
-    padding: 3rem 1.25rem 3.25rem;
+    padding: 2cm 1.25rem;
   }
 
   .home-about-copy {
@@ -4336,27 +4358,10 @@
   }
 
   .home-about-collage {
+    --about-w: min(92vw, 410px);
     grid-row: 2;
-    width: min(100%, 31rem);
-    min-height: 360px;
+    width: var(--about-w);
     margin: 1.25rem auto 0;
-  }
-
-  .home-about-photos {
-    width: min(92vw, 410px);
-    top: 10%;
-    right: 8%;
-  }
-
-  .home-about-collage:hover .home-about-photos {
-    top: -5%;
-  }
-
-  .home-about-envelope-hit {
-    width: min(92vw, 410px);
-    left: 0;
-    right: auto;
-    top: calc(10% + min(92vw, 410px) - 3%);
   }
 
   .home-about-postcard {
