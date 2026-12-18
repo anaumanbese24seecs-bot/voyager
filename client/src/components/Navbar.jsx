@@ -6,8 +6,6 @@ import { useAuth } from '../context/AuthContext';
 const discoverLinks = [
   { to: '/about', label: 'About Voyager' },
   { to: '/destinations', label: 'Destinations' },
-  { to: '/resorts', label: 'Resorts & Stays' },
-  { to: '/spa', label: 'Spa & Wellness' },
   { to: '/activities', label: 'Activities' },
   { to: '/guides', label: 'Travel Guides' },
   { to: '/nearby', label: 'Explore Nearby' },
@@ -109,9 +107,6 @@ export default function Navbar() {
             </div>
           </div>
 
-          <NavLink to="/resort-spa" className={linkClass}>
-            Resort &amp; Spa
-          </NavLink>
           <NavLink to="/itinerary" className={linkClass}>
             Itinerary
           </NavLink>

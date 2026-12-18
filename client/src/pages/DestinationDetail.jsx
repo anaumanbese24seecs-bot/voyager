@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import Img from '../components/Img';
 import MapView from '../components/MapView';
-import { ResortCard, ServiceCard } from '../components/Cards';
+import { ServiceCard } from '../components/Cards';
 import ReviewSection from '../components/ReviewSection';
 import { Loader } from '../components/UI';
 import DestinationPostcard from '../components/voyages/DestinationPostcard';
@@ -178,9 +178,9 @@ export default function DestinationDetail() {
   const experiences = destination.experiences.filter(
     (item) => experienceFilter === 'All' || item.category === experienceFilter
   );
-  const catalogueExperiences = [...(catalogue?.spas || []), ...(catalogue?.activities || [])].map((service) => ({
+  const catalogueExperiences = (catalogue?.activities || []).map((service) => ({
     ...service,
-    serviceType: catalogue?.spas?.some((spa) => spa._id === service._id) ? 'spa' : 'activity',
+    serviceType: 'activity',
     priceFormatted: `PKR ${Number(service.price || 0).toLocaleString()}`,
     duration: durationLabel(service.durationMinutes || 0),
   }));
@@ -447,16 +447,6 @@ export default function DestinationDetail() {
             <small>Voyager doesn’t take bookings or payments. Prices and availability are shown by each provider.</small>
           </aside>
         </div>
-        {catalogue?.resorts?.length > 0 && (
-          <div className="vx-catalogue-block">
-            <h3>In the Voyager resort collection</h3>
-            <div className="resort-grid">
-              {catalogue.resorts.map((resort) => (
-                <ResortCard key={resort._id} resort={resort} />
-              ))}
-            </div>
-          </div>
-        )}
       </section>
 
       {/* 6 — Suggested itinerary */}

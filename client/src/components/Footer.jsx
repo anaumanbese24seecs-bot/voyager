@@ -89,8 +89,7 @@ export default function Footer() {
                 <h3 className="voyager-footer-nav-heading">JOURNEYS</h3>
                 <ul className="voyager-footer-nav-list">
                   <li><Link to="/destinations">Destinations</Link></li>
-                  <li><Link to="/resorts">Resorts</Link></li>
-                  <li><Link to="/spa">Spa</Link></li>
+                  <li><Link to="/activities">Activities</Link></li>
                   <li><Link to="/guides">Guides</Link></li>
                 </ul>
               </div>

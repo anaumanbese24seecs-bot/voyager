@@ -18,6 +18,9 @@
   font-weight: 400;
   font-display: swap;
   src: url('/fonts/MergudaSerif-Regular.otf') format('opentype');
+  /* The free Merguda file draws a "personal use only" watermark for digits and "+",
+     so those characters fall back to DM Serif Display. */
+  unicode-range: U+0000-002A, U+002C-002F, U+003A-10FFFF;
 }
 
 @font-face {

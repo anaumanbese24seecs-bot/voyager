@@ -269,7 +269,7 @@ export default function Bookings() {
             ))}
           </div>
         ) : (
-          <EmptyState title="No bookings in this view" actionLabel="Find a spa ritual" actionTo="/spa">
+          <EmptyState title="No bookings in this view" actionLabel="Find an activity" actionTo="/activities">
             <p>
               Request a treatment, a room or an activity — or record an external booking after you buy it
               elsewhere.

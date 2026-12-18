@@ -5,10 +5,6 @@ import Home from './pages/Home';
 import About from './pages/About';
 import Destinations from './pages/Destinations';
 import DestinationDetail from './pages/DestinationDetail';
-import Resorts from './pages/Resorts';
-import ResortDetail from './pages/ResortDetail';
-import ResortSpa from './pages/ResortSpa';
-import Spa from './pages/Spa';
 import Activities from './pages/Activities';
 import ExperienceDetail from './pages/ExperienceDetail';
 import Guides from './pages/Guides';
@@ -37,13 +33,8 @@ export default function App() {
         <Route path="/about" element={<About />} />
         <Route path="/destinations" element={<Destinations />} />
         <Route path="/destinations/:slug" element={<DestinationDetail />} />
-        <Route path="/resorts" element={<Resorts />} />
-        <Route path="/resorts/:slug" element={<ResortDetail />} />
-        <Route path="/resort-spa" element={<ResortSpa />} />
-        <Route path="/spa" element={<Spa />} />
-        <Route path="/spa/:slug" element={<ExperienceDetail serviceType="spa" />} />
         <Route path="/activities" element={<Activities />} />
-        <Route path="/activities/:slug" element={<ExperienceDetail serviceType="activity" />} />
+        <Route path="/activities/:slug" element={<ExperienceDetail />} />
         <Route path="/guides" element={<Guides />} />
         <Route path="/guides/:slug" element={<GuideDetail />} />
         <Route path="/nearby" element={<ExploreNearby />} />
