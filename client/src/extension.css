@@ -3462,24 +3462,31 @@
   position: absolute;
   z-index: 2;
   left: clamp(1.25rem, 5vw, 5.5rem);
-  top: 50%;
-  transform: translateY(-50%);
-  max-width: 50vw;
+  top: 44%;
+  width: 96vw;
+  transform: translateY(calc(-50% + var(--heading-shift, 0px)));
   color: #f6d352;
   font-family: var(--font-editorial-italic);
-  font-size: clamp(2.5rem, 6.5vw, 6.5rem);
+  font-size: clamp(5rem, 24vw, 26rem);
   font-style: italic;
   font-weight: 400;
-  line-height: 0.75;
-  letter-spacing: -0.055em;
+  line-height: 0.64;
+  letter-spacing: -0.105em;
+  text-align: left;
+  white-space: nowrap;
   text-shadow: 0 2px 30px rgba(20, 24, 22, 0.2);
+}
+
+.hero-brand::first-letter {
+  font-size: 1.5em;
+  letter-spacing: -0.12em;
 }
 
 .hero-story {
   position: absolute;
   z-index: 3;
-  right: clamp(1.25rem, 5vw, 5.5rem);
-  top: 50%;
+  left: clamp(1.25rem, 5vw, 5.5rem);
+  bottom: 3.1rem;
   width: min(31rem, 36vw);
   color: #f6d352;
   animation: hero-story-in 700ms ease both;
@@ -3487,10 +3494,10 @@
 
 .hero-story-eyebrow {
   display: block;
-  margin-bottom: 0.8rem;
-  font-size: 0.68rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.52rem;
   font-weight: 600;
-  letter-spacing: 0.19em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 
@@ -3498,32 +3505,20 @@
   margin: 0;
   color: #f6d352;
   font-family: var(--font-body);
-  font-size: clamp(2.5rem, 5.4vw, 6rem);
+  font-size: 0.78rem;
   font-style: normal;
-  font-weight: 400;
-  letter-spacing: -0.06em;
-  line-height: 0.9;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+  text-transform: uppercase;
 }
 
 .hero-story p {
-  max-width: 28rem;
-  margin: 1.5rem 0;
-  color: #f6d352;
-  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
-  line-height: 1.55;
+  display: none;
 }
 
 .hero-story-link {
-  display: inline-flex;
-  gap: 0.65rem;
-  align-items: center;
-  padding-bottom: 0.25rem;
-  color: #f6d352;
-  border-bottom: 1px solid currentColor;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  display: none;
 }
 
 .hero-story-link:hover {
@@ -3531,14 +3526,20 @@
   gap: 0.9rem;
 }
 
+.hero-story-eyebrow,
+.hero-story h1 {
+  opacity: 0.72;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+}
+
 .hero-carousel-controls {
   position: absolute;
   z-index: 4;
   right: clamp(1.25rem, 5vw, 5.5rem);
-  bottom: 2.5rem;
+  bottom: 2.2rem;
   display: flex;
   align-items: center;
-  gap: 1.3rem;
+  gap: 1.1rem;
 }
 
 .hero-slide-dots {
@@ -3577,14 +3578,7 @@
 }
 
 .hero-scroll-note {
-  position: absolute;
-  z-index: 3;
-  left: clamp(1.25rem, 5vw, 5.5rem);
-  bottom: 2.5rem;
-  color: #f6d352;
-  font-family: var(--font-handwriting);
-  font-size: 1.1rem;
-  transform: rotate(-2deg);
+  display: none;
 }
 
 @keyframes hero-story-in {
@@ -3601,12 +3595,11 @@
 .home-about {
   position: relative;
   isolation: isolate;
-  min-height: clamp(680px, 70vw, 920px);
   display: grid;
   grid-template-columns: minmax(220px, 0.8fr) minmax(360px, 1.15fr) minmax(220px, 0.8fr);
   align-items: center;
-  gap: clamp(1rem, 2vw, 2.5rem);
-  padding: clamp(5rem, 9vw, 9rem) clamp(1.25rem, 4vw, 4.5rem);
+  gap: clamp(0.75rem, 1.6vw, 2rem);
+  padding: 2cm clamp(1.25rem, 4vw, 4.5rem);
   overflow: hidden;
   background-color: #f7f2e8;
   background-image:
@@ -3639,41 +3632,94 @@
 }
 
 .home-about-collage {
+  /* One size drives both images so the envelope always sits directly under the photo stack.
+     photo-stack.png is square (cards fill ~11%-89% of its height); open-envelope.png is 553x585. */
+  --about-w: clamp(240px, 25vw, 420px);
+  --about-envelope-top: calc(var(--about-w) * 0.17);
   position: relative;
-  align-self: stretch;
-  min-height: 520px;
+  align-self: center;
+  height: calc(var(--about-envelope-top) + var(--about-w) * 1.058);
+  opacity: 1;
+  will-change: transform;
 }
 
 .home-about-collage img {
   position: absolute;
   display: block;
   max-width: none;
-  mix-blend-mode: multiply;
+  opacity: 1;
 }
 
 .home-about-photos {
-  z-index: 3;
-  width: clamp(310px, 36vw, 570px);
-  top: 12%;
-  right: -22%;
-  transform: rotate(-4deg);
+  z-index: 2;
+  width: var(--about-w);
+  /* Cards are centred over the envelope's paper; their bottom edge ends inside the pocket. */
+  top: calc(var(--about-w) * -0.04);
+  left: calc(var(--about-w) * -0.055);
+  right: auto;
+  transform: rotate(-2deg);
   filter: saturate(0.9) sepia(0.08);
   opacity: 1;
-  transition: top 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Hovering pulls the photos part-way out of the envelope. */
 .home-about-collage:hover .home-about-photos {
-  top: -2%;
-  transform: rotate(-4deg) translateY(0);
+  transform: rotate(-2deg) translateY(-12%);
+}
+
+.home-about-envelope-hit {
+  position: absolute;
+  left: 0;
+  right: auto;
+  top: var(--about-envelope-top);
+  width: var(--about-w);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+  line-height: 0;
+  transition: transform 260ms ease;
+}
+
+.home-about-envelope-hit:focus-visible {
+  outline: 2px solid rgba(127, 48, 40, 0.55);
+  outline-offset: 6px;
+}
+
+.home-about-envelope-hit.is-pressed {
+  transform: translateY(10px);
 }
 
 .home-about-envelope {
-  z-index: 2;
-  width: clamp(300px, 33vw, 530px);
-  right: -19%;
-  bottom: -2%;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
   transform: rotate(3deg);
   filter: saturate(0.86) contrast(1.04);
+  opacity: 1;
+}
+
+/* The same envelope image again, cut down to its front pocket and laid over the photos,
+   so the bottom of the photo stack looks tucked inside the letter. */
+.home-about-collage .home-about-envelope-front {
+  z-index: 3;
+  top: var(--about-envelope-top);
+  left: 0;
+  width: var(--about-w);
+  height: auto;
+  transform: rotate(3deg);
+  filter: saturate(0.86) contrast(1.04);
+  clip-path: polygon(0% 31.5%, 33.5% 61%, 60% 60.5%, 87% 37%, 100% 37.5%, 100% 100%, 0% 100%);
+  pointer-events: none;
+  transition: transform 260ms ease;
+}
+
+.home-about-collage.is-letter-pressed .home-about-envelope-front {
+  transform: translateY(10px) rotate(3deg);
 }
 
 .home-about-copy {
@@ -3695,14 +3741,14 @@
 }
 
 .home-about-copy h2 {
-  margin: 0 auto 2rem;
+  margin: 0 auto 1.15rem;
   color: #7f3028;
   font-family: var(--font-editorial-italic);
-  font-size: clamp(6.5rem, 13vw, 13.5rem);
+  font-size: clamp(4.5rem, 8.8vw, 9.5rem);
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.075em;
-  line-height: 0.54;
+  line-height: 0.82;
 }
 
 .home-about-copy h2 span {
@@ -3710,21 +3756,37 @@
 }
 
 .home-about-copy h2 span:last-child {
-  margin-left: 1.05em;
+  margin-left: 0;
 }
 
-.home-about-copy p {
-  width: min(100%, 36rem);
+.home-about-title-animate {
+  opacity: 1;
+  will-change: transform;
+}
+
+.home-about-copy p,
+.home-about-copy .home-about-text {
+  width: min(100%, 40rem);
   margin: 0 auto;
   color: #4e3933;
   font-family: var(--font-body);
-  font-size: clamp(0.67rem, 0.78vw, 0.78rem);
+  font-size: clamp(0.78rem, 0.95vw, 0.95rem);
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.8;
+  text-align: justify;
+  hyphens: auto;
 }
 
-.home-about-copy p span {
+.home-about-copy .home-about-text br {
   display: block;
+  content: '';
+  margin-top: 0.45rem;
+}
+
+.home-about-copy .home-about-text {
+  /* Opacity is set inline from scroll progress: light when it enters, full ink once settled. */
+  opacity: 1;
+  will-change: transform, opacity;
 }
 
 .home-about-postcard {
@@ -3732,21 +3794,49 @@
   z-index: 3;
   align-self: center;
   width: min(100%, 430px);
-  transform: rotate(0);
   filter: drop-shadow(0 18px 22px rgba(77, 49, 38, 0.12));
+  opacity: 1;
+  will-change: transform;
 }
 
 .home-about-postcard img {
   display: block;
   width: 100%;
-  mix-blend-mode: multiply;
-  transform: rotate(0) scale(1);
   transform-origin: center;
+  opacity: 1;
+}
+
+.home-about-postcard-stack {
+  position: relative;
+  min-height: 340px;
+}
+
+.home-about-postcard-stack .home-about-postcard-base,
+.home-about-postcard-stack .home-about-postcard-top {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
   transition: transform 320ms ease;
 }
 
-.home-about-postcard:hover img {
-  transform: rotate(3deg) scale(1.01);
+.home-about-postcard-stack .home-about-postcard-base {
+  position: relative;
+  transform: rotate(-2deg) scale(1);
+}
+
+.home-about-postcard-stack .home-about-postcard-top {
+  transform: rotate(8deg) scale(0.98) translate(10%, -6%);
+  z-index: 2;
+}
+
+.home-about-postcard-stack:hover .home-about-postcard-base {
+  transform: rotate(-4deg) scale(1.01);
+}
+
+.home-about-postcard-stack:hover .home-about-postcard-top {
+  transform: rotate(12deg) scale(1.02) translate(12%, -8%);
 }
 
 .home-atlas {
@@ -3795,10 +3885,21 @@
   filter: sepia(0.08) contrast(0.96);
 }
 
-.handpicked-destinations {
+.handpicked-scroll {
   position: relative;
+  /* Extra height provides scroll room for the horizontal carousel stage. */
+  min-height: 235vh;
+}
+
+.handpicked-destinations {
+  position: sticky;
+  top: 0;
+  height: 100vh;
   overflow: hidden;
-  padding: clamp(4.5rem, 8vw, 8rem) 0 clamp(3.5rem, 7vw, 6rem);
+  padding: 20px 0 clamp(1.25rem, 2.5vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   color: #7f3028;
   background: #f4ebdd;
   border-bottom: 1px solid rgba(127, 48, 40, 0.25);
@@ -3816,14 +3917,28 @@
 }
 
 .handpicked-heading {
+  position: relative;
   width: min(100% - 2.5rem, 1380px);
-  display: grid;
-  grid-template-columns: 0.45fr minmax(0, 1.8fr) auto;
-  align-items: end;
-  gap: clamp(1.5rem, 4vw, 5rem);
-  margin: 0 auto clamp(2.5rem, 5vw, 4.5rem);
-  padding-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 0 auto;
+  padding: 0 0 0.75rem;
   border-bottom: 1px solid rgba(127, 48, 40, 0.35);
+  will-change: transform;
+}
+
+.handpicked-heading > .handpicked-index {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.handpicked-heading > .handpicked-controls {
+  position: absolute;
+  right: 0;
+  bottom: 0.75rem;
 }
 
 .handpicked-index,
@@ -3844,19 +3959,24 @@
 }
 
 .handpicked-heading h2 {
-  max-width: 1050px;
-  margin: 0;
+  max-width: 100%;
+  margin: 0 auto;
   color: #b33f32;
   font-family: var(--font-merguda);
-  font-size: clamp(4rem, 10vw, 10rem);
+  font-size: clamp(2.8rem, 8.4vw, 10rem);
   font-weight: 400;
   letter-spacing: -0.045em;
-  line-height: 0.76;
+  line-height: 0.82;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateY(calc((1 - var(--handpicked-enter, 1)) * 30vh + var(--heading-shift, 0px)));
+  will-change: transform;
 }
 
 .handpicked-heading p {
   max-width: 48rem;
-  margin: 2rem 0 0;
+  margin: 1.1rem auto 0;
+  text-align: center;
   color: #633b34;
   font-size: clamp(0.78rem, 1vw, 0.98rem);
   line-height: 1.55;
@@ -3885,15 +4005,46 @@
   transform: translateY(-2px);
 }
 
+.handpicked-carousel-stage {
+  width: 100%;
+  /* Bottom-right -> centre, driven by the entrance stage. */
+  transform: translate(
+    calc((1 - var(--handpicked-enter, 1)) * 24vw),
+    calc((1 - var(--handpicked-enter, 1)) * 34vh)
+  );
+  will-change: transform;
+}
+
 .handpicked-track {
-  display: flex;
-  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  --carousel-progress: 0;
+  width: 100%;
   overflow-x: auto;
-  padding: 1.5rem max(1.25rem, calc((100vw - 1380px) / 2)) 3rem;
-  scroll-padding-inline: max(1.25rem, calc((100vw - 1380px) / 2));
-  scroll-snap-type: x mandatory;
+  padding: 0.5rem 0 0;
+  scroll-snap-type: none;
   scrollbar-width: none;
   cursor: grab;
+}
+
+.handpicked-track-inner {
+  display: flex;
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  padding-inline: max(1.25rem, calc((100vw - 1380px) / 2));
+  transform: translateX(calc(var(--carousel-progress, 0) * -1 * (100% - 100vw)));
+  will-change: transform;
+}
+
+.handpicked-card-slot {
+  flex: 0 0 clamp(260px, 27vw, 390px);
+  /* Stacked at the centre first, then spread into the full carousel. */
+  transform: translateX(calc(
+    var(--card-index, 0) * (var(--carousel-open, 1) - 1) *
+    (clamp(260px, 27vw, 390px) + clamp(1.25rem, 2.5vw, 2.5rem))
+  ));
+  will-change: transform;
+}
+
+.handpicked-card-slot .destination-polaroid {
+  width: 100%;
 }
 
 .handpicked-track::-webkit-scrollbar {
@@ -3925,7 +4076,7 @@
 
 .destination-polaroid-image {
   position: relative;
-  height: clamp(290px, 37vw, 470px);
+  aspect-ratio: 4 / 3;
   overflow: hidden;
   background: #ded7ca;
 }
@@ -3934,6 +4085,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   transition: transform 600ms ease;
 }
 
@@ -4153,27 +4305,26 @@
   }
 
   .hero-brand {
-    top: 35%;
+    top: 42%;
     left: 1.25rem;
-    max-width: none;
-    font-size: clamp(3rem, 12vw, 4.5rem);
+    width: 100vw;
+    font-size: clamp(4.2rem, 28vw, 13rem);
+    text-align: left;
   }
 
   .hero-story {
-    top: auto;
     right: 1.25rem;
-    bottom: 7.5rem;
+    bottom: 3.2rem;
     left: 1.25rem;
     width: auto;
   }
 
   .hero-story h1 {
-    font-size: clamp(2.8rem, 14vw, 5.5rem);
+    font-size: 0.78rem;
   }
 
   .hero-story p {
-    max-width: 36rem;
-    margin: 1rem 0;
+    display: none;
   }
 
   .hero-carousel-controls {
@@ -4189,7 +4340,7 @@
     min-height: auto;
     grid-template-columns: 1fr;
     gap: 0;
-    padding: 4.5rem 1.25rem 5rem;
+    padding: 2cm 1.25rem;
   }
 
   .home-about-copy {
@@ -4210,33 +4361,16 @@
   }
 
   .home-about-collage {
+    --about-w: min(92vw, 410px);
     grid-row: 2;
-    width: min(100%, 31rem);
-    min-height: 390px;
-    margin: 2rem auto 0;
-  }
-
-  .home-about-photos {
-    width: min(92vw, 410px);
-    top: 10%;
-    right: 8%;
-  }
-
-  .home-about-collage:hover .home-about-photos {
-    top: -5%;
-  }
-
-  .home-about-envelope {
-    width: min(87vw, 390px);
-    right: 4%;
-    bottom: -4%;
+    width: var(--about-w);
+    margin: 1.25rem auto 0;
   }
 
   .home-about-postcard {
     grid-row: 3;
     width: min(86vw, 390px);
-    margin: 1rem auto 0;
-    transform: rotate(0);
+    margin: 0.5rem auto 0;
   }
 
   .home-atlas-heading {
@@ -4249,17 +4383,22 @@
   }
 
   .handpicked-heading {
-    grid-template-columns: 1fr auto;
-    gap: 1.5rem;
+    padding-top: 1.6rem;
   }
 
-  .handpicked-index {
-    grid-column: 1 / -1;
+  .handpicked-heading > .handpicked-index {
+    top: 0;
+    left: 0;
+  }
+
+  .handpicked-heading > .handpicked-controls {
+    display: none;
   }
 
   .handpicked-heading h2 {
-    font-size: clamp(3.4rem, 15vw, 7rem);
-    line-height: 0.82;
+    font-size: clamp(1.7rem, 8vw, 4.6rem);
+    line-height: 0.9;
+    white-space: nowrap;
   }
 
   .handpicked-heading p {
@@ -4271,12 +4410,17 @@
     height: 2.8rem;
   }
 
+  .handpicked-card-slot {
+    flex-basis: min(78vw, 340px);
+  }
+
   .destination-polaroid {
     flex-basis: min(78vw, 340px);
   }
 
   .destination-polaroid-image {
-    height: min(98vw, 430px);
+    aspect-ratio: 4 / 3;
+    height: auto;
   }
 
   .journal-two-col {
@@ -4599,11 +4743,6 @@
     flex: 0 0 auto;
   }
 
-  .footer-links {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem 1rem;
-  }
 }
 
 /* ---------- Assignment 3 additions ---------- */
@@ -4684,5 +4823,129 @@ textarea:focus-visible,
 
   .push-actions .btn {
     flex: 1 1 auto;
+  }
+}
+
+/* ---------- home: destination postcards ----------
+   Vintage polaroid-style postcards: beige paper border, 4:3 photo, handwritten name.
+   --postcard-tilt is set from Home.jsx with a new random angle on every hover. */
+.home-postcards .destinations-grid {
+  grid-template-columns: repeat(3, minmax(0, 290px));
+  justify-content: center;
+  gap: clamp(1.75rem, 3.5vw, 3.25rem);
+}
+
+.home-postcards .home-postcard-slot {
+  --postcard-tilt: 0deg;
+}
+
+.home-postcards .destination-card {
+  padding: 12px 12px 0;
+  border: 0;
+  border-radius: 3px;
+  background-color: #f1e7d3;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(255, 252, 244, 0.7), transparent 55%),
+    radial-gradient(circle at 85% 90%, rgba(196, 168, 122, 0.22), transparent 60%);
+  box-shadow:
+    0 1px 2px rgba(74, 52, 32, 0.18),
+    0 12px 24px -10px rgba(74, 52, 32, 0.35);
+  transform: rotate(0deg);
+  transition:
+    transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1.15),
+    box-shadow 420ms ease;
+}
+
+.home-postcards .home-postcard-slot:hover .destination-card,
+.home-postcards .home-postcard-slot:focus-within .destination-card {
+  border-color: transparent;
+  transform: translateY(-6px) rotate(var(--postcard-tilt));
+  box-shadow:
+    0 2px 4px rgba(74, 52, 32, 0.16),
+    0 22px 34px -14px rgba(74, 52, 32, 0.45);
+}
+
+.home-postcards .destination-image {
+  position: relative;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 1px;
+}
+
+.home-postcards .destination-image img {
+  filter: sepia(0.22) saturate(0.82) contrast(1.04) brightness(0.98);
+}
+
+/* Faded-print vignette over the photo. */
+.home-postcards .destination-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 38px rgba(92, 60, 28, 0.32);
+  background: linear-gradient(180deg, rgba(255, 236, 200, 0.08), rgba(120, 80, 40, 0.08));
+}
+
+.home-postcards .destination-card:hover .destination-image img {
+  transform: scale(1.04);
+}
+
+.home-postcards .destination-content {
+  padding: 0.85rem 0.35rem 1rem;
+  text-align: center;
+}
+
+.home-postcards .destination-tag {
+  margin-bottom: 0.1rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: #9a4a3a;
+}
+
+.home-postcards .destination-card h3 {
+  margin-bottom: 0.2rem;
+  font-family: var(--font-handwriting);
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.05;
+  color: #3b2a22;
+}
+
+.home-postcards .destination-card p {
+  margin-bottom: 0.7rem;
+  font-family: var(--font-postcard-text);
+  font-size: 0.86rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: #5b463b;
+  opacity: 1;
+}
+
+.home-postcards .destination-meta {
+  padding-top: 0.6rem;
+  border-top: 1px dashed rgba(92, 60, 40, 0.28);
+  font-size: 0.75rem;
+  color: #5b463b;
+}
+
+.home-postcards .view-destination {
+  font-size: 0.75rem;
+}
+
+@media (max-width: 1024px) {
+  .home-postcards .destinations-grid {
+    grid-template-columns: repeat(2, minmax(0, 290px));
+  }
+}
+
+@media (max-width: 640px) {
+  .home-postcards .destinations-grid {
+    grid-template-columns: minmax(0, 290px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-postcards .destination-card {
+    transition: none;
   }
 }

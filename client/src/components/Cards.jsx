@@ -3,7 +3,7 @@ import Img from './Img';
 import { formatPKR } from '../utils/format';
 
 export function ServiceCard({ service, onAdd, adding = false }) {
-  const route = service.serviceType === 'spa' ? `/spa/${service.slug}` : `/activities/${service.slug}`;
+  const route = `/activities/${service.slug}`;
   return (
     <article className="service-card">
       <Link to={route} className="service-card-link" aria-label={`View ${service.name}`}>
@@ -53,7 +53,7 @@ export function DestinationCard({ destination }) {
 }
 
 export function ExperienceCard({ service }) {
-  const route = service.serviceType === 'spa' ? `/spa/${service.slug}` : `/activities/${service.slug}`;
+  const route = `/activities/${service.slug}`;
   return (
     <article className="experience-card">
       <Link to={route} className="experience-card-link" aria-label={`View ${service.name}`}>
@@ -65,36 +65,6 @@ export function ExperienceCard({ service }) {
           <h3>{service.name}</h3>
           <p>{service.shortDescription || service.description}</p>
           <span className="experience-price">{service.priceFormatted || formatPKR(service.price)}</span>
-        </div>
-      </Link>
-    </article>
-  );
-}
-
-export function ResortCard({ resort }) {
-  return (
-    <article className="resort-card">
-      <Link to={`/resorts/${resort.slug}`} className="resort-card-link" aria-label={`View ${resort.name}`}>
-        <div className="resort-image">
-          <Img src={resort.images?.[0] || resort.heroImage} alt={resort.name} />
-        </div>
-        <div className="resort-content">
-          <span className="destination-tag">
-            {resort.destination?.name || 'Voyager resort'}
-          </span>
-          <h3>{resort.name}</h3>
-          <p>{resort.shortDescription}</p>
-          <div className="amenity-row">
-            {(resort.amenities || []).slice(0, 3).map((amenity) => (
-              <span className="quiet-chip" key={amenity}>
-                {amenity}
-              </span>
-            ))}
-          </div>
-          <div className="destination-meta">
-            <span>{formatPKR(resort.pricePerNight)} / night</span>
-            <span className="view-destination">View →</span>
-          </div>
         </div>
       </Link>
     </article>

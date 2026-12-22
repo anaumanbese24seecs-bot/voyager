@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import 'leaflet/dist/leaflet.css';
 import App from './App';
+import SmoothScroll from './components/SmoothScroll';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import './index.css';
@@ -25,7 +26,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
-          <App />
+          <SmoothScroll>
+            <App />
+          </SmoothScroll>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>

@@ -11,9 +11,9 @@ import { useApi } from '../hooks/useApi';
 import useAddToTrip from '../hooks/useAddToTrip';
 import { formatPKR, to12Hour } from '../utils/format';
 
-export default function ExperienceDetail({ serviceType = 'spa' }) {
+export default function ExperienceDetail() {
   const { slug } = useParams();
-  const endpoint = serviceType === 'spa' ? `/spa-services/${slug}` : `/activities/${slug}`;
+  const endpoint = `/activities/${slug}`;
   const { data, loading, error, refetch } = useApi(endpoint);
   const { addService, addingId } = useAddToTrip();
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -21,7 +21,7 @@ export default function ExperienceDetail({ serviceType = 'spa' }) {
   if (loading) {
     return (
       <div className="container page-shell">
-        <Loader label="Opening the treatment book…" />
+        <Loader label="Opening the activity book…" />
       </div>
     );
   }
@@ -29,7 +29,7 @@ export default function ExperienceDetail({ serviceType = 'spa' }) {
     return (
       <div className="container page-shell">
         <ErrorPanel message={error?.message || 'Experience not found.'} onRetry={refetch} />
-        <Link to={serviceType === 'spa' ? '/spa' : '/activities'} className="btn btn-outline">
+        <Link to="/activities" className="btn btn-outline">
           Back to all experiences
         </Link>
       </div>
@@ -43,8 +43,8 @@ export default function ExperienceDetail({ serviceType = 'spa' }) {
   return (
     <div className="experience-detail page-shell">
       <div className="container">
-        <Link to={serviceType === 'spa' ? '/spa' : '/activities'} className="back-link">
-          ← All {serviceType === 'spa' ? 'spa & wellness' : 'activities'}
+        <Link to="/activities" className="back-link">
+          ← All activities
         </Link>
 
         <div className="experience-detail-grid">
@@ -185,11 +185,6 @@ export default function ExperienceDetail({ serviceType = 'spa' }) {
                 <span>Capacity per slot</span>
                 <strong>{service.capacityPerSlot}</strong>
               </div>
-              {service.resort?.slug && (
-                <Link className="btn btn-outline btn-small" to={`/resorts/${service.resort.slug}`}>
-                  View the resort<span>→</span>
-                </Link>
-              )}
             </div>
           </aside>
         </div>
@@ -209,7 +204,7 @@ export default function ExperienceDetail({ serviceType = 'spa' }) {
         )}
 
         <ReviewSection
-          targetType={serviceType === 'spa' ? 'SpaService' : 'Activity'}
+          targetType="Activity"
           targetId={service._id}
           onReviewChange={refetch}
         />
@@ -217,7 +212,7 @@ export default function ExperienceDetail({ serviceType = 'spa' }) {
 
       <BookingDialog
         service={service}
-        serviceType={serviceType}
+        serviceType="activity"
         open={bookingOpen}
         onClose={() => setBookingOpen(false)}
       />
