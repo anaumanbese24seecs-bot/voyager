@@ -35,11 +35,10 @@ const tripSchema = new mongoose.Schema(
 );
 
 tripSchema.index({ user: 1, startDate: 1 });
-tripSchema.pre('validate', function ensureDates(next) {
+tripSchema.pre('validate', function ensureDates() {
   if (this.startDate && this.endDate && this.endDate < this.startDate) {
     this.invalidate('endDate', 'End date must be on or after the start date.');
   }
-  next();
 });
 
 export default mongoose.model('Trip', tripSchema);

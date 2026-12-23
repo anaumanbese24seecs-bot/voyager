@@ -66,7 +66,7 @@ const attachItineraryItem = async (booking, { trip, location, durationMinutes, n
   };
 
   const item = existing
-    ? await ItineraryItem.findByIdAndUpdate(existing._id, payload, { new: true })
+    ? await ItineraryItem.findByIdAndUpdate(existing._id, payload, { returnDocument: 'after' })
     : await ItineraryItem.create(payload);
 
   if (!booking.itineraryItem || String(booking.itineraryItem) !== String(item._id)) {
@@ -99,6 +99,7 @@ const submitBooking = async (req, res) => {
       capacity: service.capacityPerSlot,
     });
     const totalCost = Number(service.price) * Math.max(1, Number(guests));
+    const extraDays = Math.floor(service.durationMinutes / 1440);
     bookingPayload = {
       user: req.user._id,
       trip: trip?._id,
@@ -109,6 +110,8 @@ const submitBooking = async (req, res) => {
       serviceName: service.name,
       destination: service.destination,
       date,
+      // Multi-day tours finish on a later date.
+      endDate: extraDays ? new Date(date.getTime() + extraDays * 86400000) : undefined,
       startTime: req.body.startTime,
       endTime: addMinutesToTime(req.body.startTime, service.durationMinutes),
       guests: Math.max(1, Number(guests)),
@@ -293,6 +296,7 @@ export const updateBookingStatus = asyncHandler(async (req, res) => {
   if (!['pending', 'confirmed', 'cancelled', 'completed'].includes(status)) {
     throw new ApiError(422, 'Invalid booking status.');
   }
+  const changed = booking.status !== status;
   booking.status = status;
   if (status === 'cancelled') {
     booking.cancelledAt = new Date();
@@ -303,7 +307,7 @@ export const updateBookingStatus = asyncHandler(async (req, res) => {
     const mapped = status === 'cancelled' ? 'cancelled' : status;
     await ItineraryItem.findByIdAndUpdate(booking.itineraryItem, { status: mapped });
   }
-  await notifyBookingStatus(booking, status, note);
+  if (changed) await notifyBookingStatus(booking, status, note);
   sendSuccess(res, booking, `Booking marked ${status}.`);
 });
 

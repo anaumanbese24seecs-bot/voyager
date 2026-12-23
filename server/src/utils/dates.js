@@ -19,6 +19,18 @@ export const parseDateOnly = (value) => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
+// Bookings store a date plus a local HH:MM. Voyager works in Pakistan time (UTC+5, no DST).
+const LOCAL_OFFSET_MINUTES = 5 * 60;
+
+export const toInstant = (date, time) => {
+  const d = new Date(date);
+  const [h, m] = (time || '09:00').split(':').map(Number);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m - LOCAL_OFFSET_MINUTES, 0));
+};
+
+export const localTimeLabel = (instant) =>
+  `${new Date(new Date(instant).getTime() + LOCAL_OFFSET_MINUTES * 60000).toISOString().slice(11, 16)} PKT`;
+
 export const addMinutesToTime = (time, minutes) => {
   if (!time) return '';
   const [h, m] = time.split(':').map(Number);

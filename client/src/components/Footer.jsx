@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { CONTACT } from '../config/contact';
 
 function InstagramIcon() {
   return (
@@ -108,19 +109,19 @@ export default function Footer() {
           <div className="voyager-footer-contact-grid">
             <div className="voyager-footer-contact-item">
               <span className="voyager-footer-contact-label">EMAIL</span>
-              <a className="voyager-footer-contact-value" href="mailto:hello@voyagertravel.com">
-                hello@voyagertravel.com
+              <a className="voyager-footer-contact-value" href={CONTACT.emailHref}>
+                {CONTACT.email}
               </a>
             </div>
             <div className="voyager-footer-contact-item">
               <span className="voyager-footer-contact-label">PHONE</span>
-              <a className="voyager-footer-contact-value" href="tel:+923088806651">
-                +92 308 8806651
+              <a className="voyager-footer-contact-value" href={CONTACT.phoneHref}>
+                {CONTACT.phone}
               </a>
             </div>
             <div className="voyager-footer-contact-item">
               <span className="voyager-footer-contact-label">STUDIO</span>
-              <span className="voyager-footer-contact-value">Islamabad, Pakistan</span>
+              <span className="voyager-footer-contact-value">{CONTACT.location}</span>
             </div>
           </div>
         </div>

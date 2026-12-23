@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { useLenis } from 'lenis/react';
 import Navbar from './Navbar';
 import Footer from './Footer';
+import VerifyEmailBanner from './VerifyEmailBanner';
 import { useAuth } from '../context/AuthContext';
 import useHeadingParallax from '../hooks/useHeadingParallax';
 import api from '../api/client';
@@ -39,6 +40,7 @@ export default function Layout() {
       </a>
       <Navbar />
       <main className="site-main" id="main-content" tabIndex={-1}>
+        <VerifyEmailBanner />
         <Outlet />
       </main>
       <Footer />

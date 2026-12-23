@@ -83,10 +83,14 @@ Paginated endpoints accept:
 | `POST` | `/auth/login` | Public | Authenticate and receive a token |
 | `GET` | `/auth/me` | User | Load the current profile |
 | `PUT` | `/auth/me` | User | Update name, phone, WhatsApp number, bio, avatar, travel preferences and notification preferences |
-| `PUT` | `/auth/password` | User | Change password with the current password |
+| `PUT` | `/auth/password` | User | Change password; returns a new token and signs out other devices |
+| `POST` | `/auth/verify-email` | Public | Confirm an address with `{ token }` from the email |
+| `POST` | `/auth/resend-verification` | Public | Request a new link with `{ email }`; same reply for any address |
+| `POST` | `/auth/forgot-password` | Public | Request a reset link with `{ email }`; same reply for any address |
+| `POST` | `/auth/reset-password` | Public | Set a password with `{ token, password }`; ends every session |
 | `POST` | `/auth/logout` | User | Stateless logout acknowledgement |
 
-Auth endpoints are rate-limited to 30 attempts per 15 minutes per IP.
+Auth endpoints are rate-limited to 30 attempts per 15 minutes per IP; those that send email to 10. Links work once: verification for 24 hours, reset for 30 minutes. With `REQUIRE_EMAIL_VERIFICATION=true`, booking returns `403` until the address is confirmed.
 
 ### Register
 
@@ -97,12 +101,12 @@ Content-Type: application/json
 {
   "name": "Ayesha Khan",
   "email": "ayesha@example.com",
-  "password": "Journey123!",
+  "password": "Journey2026",
   "phone": "+92 300 0000000"
 }
 ```
 
-Password requirements: at least 8 characters, at least one letter and one number.
+Password requirements: 10 to 72 characters with upper case, lower case and a number. Older passwords still work.
 
 ### Login
 
@@ -157,7 +161,7 @@ Response data:
 PUT /api/auth/password
 Authorization: Bearer <token>
 
-{ "currentPassword": "Traveler123!", "newPassword": "NewPass456!" }
+{ "currentPassword": "Traveler123!", "newPassword": "NewPass4567" }
 ```
 
 ---
@@ -445,7 +449,9 @@ Notifications contain channel records:
 }
 ```
 
-Channel status is `pending`, `sent`, `skipped` or `failed`. Email and unconfigured WhatsApp are explicitly `skipped`.
+Channel status is `pending`, `sent`, `skipped` or `failed`. Email and WhatsApp are `skipped` when not configured, and `sent` only after the provider accepts the message.
+
+`POST /internal/reminders/run` (header `X-Cron-Secret`) is called by the hourly schedule and answers `404` without the right secret.
 
 Departure reminders combine OSRM route duration with an Open-Meteo precipitation buffer. The message states that the result is an estimate, not live traffic.
 

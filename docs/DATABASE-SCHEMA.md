@@ -1,6 +1,6 @@
 # Voyager Database Schema
 
-Database: MongoDB (Mongoose 8)  
+Database: MongoDB (Mongoose 9)  
 Database name: `voyager` (default `mongodb://127.0.0.1:27017/voyager`)
 
 All collections below are created by `server/src/models/*.js` and populated by `server/src/seed/seed.js`. MongoDB stores documents, so the “type” column shows the Mongoose type and the important runtime constraints.
@@ -79,6 +79,9 @@ The `Review` relationship is polymorphic: one `targetType` + `target` pair point
 | `notificationPreferences.marketing` | Boolean | Default `false` |
 | `savedPlaces` | [ObjectId] | References `places` |
 | `isActive` | Boolean | Default `true` |
+| `emailVerified` | Boolean | No default; a missing value (older accounts) counts as verified |
+| `emailVerifiedAt` | Date | When the address was confirmed |
+| `tokenVersion` | Number | Default 0; raised on password change or reset to end older sessions |
 | `lastLoginAt` | Date | Updated on login |
 | `createdAt` / `updatedAt` | Date | Mongoose timestamps |
 
@@ -388,6 +391,38 @@ Unique compound index: `{ user, itineraryItem }` — one tracked estimate per it
 | `message` | String | Required, max 5000 |
 | `user` | ObjectId | Optional reference to `users` |
 | `status` | String | Enum `new` / `read` / `replied` / `archived`, default `new` |
+
+---
+
+## 16. `authtokens`
+
+Email verification and password reset links. Only a SHA-256 hash of each token is stored.
+
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `user` | ObjectId | Required reference to `users` |
+| `type` | String | `verify_email` or `reset_password` |
+| `tokenHash` | String | Required, unique |
+| `expiresAt` | Date | Required; MongoDB deletes the record after this time |
+
+Deleted as soon as it is used, so each link works once.
+
+---
+
+## 17. `emailmessages`
+
+Outbox for booking, reminder, welcome and contact emails. Emails with secret links are never stored.
+
+| Field | Type | Constraints |
+| --- | --- | --- |
+| `dedupeKey` | String | Required, unique; stops an event being emailed twice |
+| `user` | ObjectId | Optional reference to `users` |
+| `to` / `template` | String | Required |
+| `data` | Mixed | Values shown in the email |
+| `status` | String | `pending`, `sending`, `sent`, `failed` or `skipped` |
+| `attempts` / `nextAttemptAt` / `lockedAt` | Number / Date / Date | Retry state |
+| `sentAt` / `providerId` | Date / String | Set only after Gmail accepts the message |
+| `detail` | String | Reason for the current status |
 
 ---
 

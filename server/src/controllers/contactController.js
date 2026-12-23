@@ -1,6 +1,7 @@
 import ContactMessage from '../models/ContactMessage.js';
 import { asyncHandler } from '../utils/ApiError.js';
 import { ApiError } from '../utils/ApiError.js';
+import { queueEmail } from '../services/emailService.js';
 import { buildMeta, parsePagination, sendSuccess } from '../utils/response.js';
 
 export const createContactMessage = asyncHandler(async (req, res) => {
@@ -13,6 +14,7 @@ export const createContactMessage = asyncHandler(async (req, res) => {
     message,
     user: req.user?._id,
   });
+  await queueEmail({ dedupeKey: `contact:${doc._id}`, to: doc.email, template: 'contactReceived' });
   sendSuccess(
     res,
     { id: doc._id },

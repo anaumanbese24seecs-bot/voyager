@@ -21,6 +21,7 @@ import { getWeather } from '../services/weatherService.js';
 import { asyncHandler } from '../utils/ApiError.js';
 import { sendSuccess } from '../utils/response.js';
 import { body } from 'express-validator';
+import rateLimit from 'express-rate-limit';
 import { validate } from '../middleware/error.js';
 
 const router = Router();
@@ -56,8 +57,18 @@ router.get(
   })
 );
 
+// Each message sends an acknowledgement email, so the form must not be usable for spam.
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many messages sent. Please try again later.' },
+});
+
 router.post(
   '/contact',
+  contactLimiter,
   [
     body('name').trim().isLength({ min: 2, max: 100 }).withMessage('Full name is required.'),
     body('email').isEmail().withMessage('A valid email address is required.'),

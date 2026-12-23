@@ -13,6 +13,7 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import placeRoutes from './routes/placeRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import internalRoutes from './routes/internalRoutes.js';
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/internal', internalRoutes);
 app.use('/api', contentRoutes);
 app.use('/api/trips', tripRoutes);
 app.use('/api/bookings', bookingRoutes);

@@ -77,10 +77,11 @@ export function AuthProvider({ children }) {
       login,
       register,
       logout,
+      clearSession,
       updateUser,
       refreshUser: loadUser,
     }),
-    [user, loading, login, register, logout, updateUser, loadUser]
+    [user, loading, login, register, logout, clearSession, updateUser, loadUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

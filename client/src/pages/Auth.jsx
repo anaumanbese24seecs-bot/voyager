@@ -4,7 +4,16 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getApiError } from '../api/client';
 import { FieldError } from '../components/UI';
+import { PASSWORD_HINT, passwordProblem } from '../utils/password';
 import AuthLayout from '../components/voyages/AuthLayout';
+
+// Development builds only; production builds leave these accounts out completely.
+const DEMO_ACCOUNTS = import.meta.env.DEV
+  ? [
+      { label: 'Traveller', email: 'traveler@voyager.example', password: 'Traveler123!' },
+      { label: 'Administrator', email: 'admin@voyager.example', password: 'Admin123!' },
+    ]
+  : [];
 
 const resolveFrom = (state) => {
   const from = state?.from;
@@ -56,8 +65,7 @@ export default function Auth({ mode = 'login' }) {
     if (!form.email.trim()) next.email = 'Email address is required.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = 'Enter a valid email address.';
     if (!form.password) next.password = 'Password is required.';
-    else if (!isLogin && (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/[0-9]/.test(form.password)))
-      next.password = 'Use at least 8 characters, including a letter and a number.';
+    else if (!isLogin && passwordProblem(form.password)) next.password = passwordProblem(form.password);
     return next;
   };
 
@@ -92,12 +100,8 @@ export default function Auth({ mode = 'login' }) {
     }
   };
 
-  const fillDemo = (kind) => {
-    setForm((current) => ({
-      ...current,
-      email: kind === 'admin' ? 'admin@voyager.example' : 'traveler@voyager.example',
-      password: kind === 'admin' ? 'Admin123!' : 'Traveler123!',
-    }));
+  const fillDemo = ({ email, password }) => {
+    setForm((current) => ({ ...current, email, password }));
     setServerError('');
     setErrors({});
   };
@@ -160,7 +164,7 @@ export default function Auth({ mode = 'login' }) {
               type={showPassword ? 'text' : 'password'}
               value={form.password}
               onChange={update}
-              placeholder={isLogin ? 'Your password' : 'At least 8 characters'}
+              placeholder={isLogin ? 'Your password' : 'At least 10 characters'}
               autoComplete={isLogin ? 'current-password' : 'new-password'}
             />
             <button
@@ -172,6 +176,7 @@ export default function Auth({ mode = 'login' }) {
             </button>
           </div>
           <FieldError>{errors.password}</FieldError>
+          {!isLogin && !errors.password && <small className="vx-field-hint">{PASSWORD_HINT}</small>}
         </div>
         {!isLogin && (
           <>
@@ -211,19 +216,17 @@ export default function Auth({ mode = 'login' }) {
         </Link>
       </p>
 
-      {isLogin && (
+      {isLogin && DEMO_ACCOUNTS.length > 0 && (
         <details className="vx-demo">
           <summary>Local demo accounts</summary>
           <p>Available only when the seeded development database is running.</p>
           <div>
-            <button type="button" onClick={() => fillDemo('traveller')}>
-              <strong>Traveller</strong>
-              <span>traveler@voyager.example</span>
-            </button>
-            <button type="button" onClick={() => fillDemo('admin')}>
-              <strong>Administrator</strong>
-              <span>admin@voyager.example</span>
-            </button>
+            {DEMO_ACCOUNTS.map((account) => (
+              <button key={account.email} type="button" onClick={() => fillDemo(account)}>
+                <strong>{account.label}</strong>
+                <span>{account.email}</span>
+              </button>
+            ))}
           </div>
         </details>
       )}

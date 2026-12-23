@@ -7,7 +7,7 @@ import {
   cancelBooking,
   externalProviders,
 } from '../controllers/bookingController.js';
-import { protect } from '../middleware/auth.js';
+import { protect, requireVerifiedEmail } from '../middleware/auth.js';
 import { validate } from '../middleware/error.js';
 
 const router = Router();
@@ -17,6 +17,7 @@ router.get('/external-providers', externalProviders);
 
 router.post(
   '/',
+  requireVerifiedEmail,
   [
     body('type').isIn(['spa', 'activity', 'resort', 'external']).withMessage('Choose a booking type.'),
     body('date').isISO8601().withMessage('Choose a valid booking date.'),

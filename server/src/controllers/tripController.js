@@ -14,7 +14,7 @@ import { buildMeta, parsePagination, sendSuccess } from '../utils/response.js';
 import { getBudgetSummary } from '../services/budgetService.js';
 import { buildCalendar } from '../services/icsService.js';
 import { parseDateOnly, nightsBetween } from '../utils/dates.js';
-import { clearUpcomingReminders } from '../services/notificationService.js';
+import { clearUpcomingReminders, notifyBookingStatus } from '../services/notificationService.js';
 import { getWeather } from '../services/weatherService.js';
 
 const ownershipFilter = (req) => ({ _id: req.params.id, user: req.user._id });
@@ -199,6 +199,7 @@ export const updateTrip = asyncHandler(async (req, res) => {
 
 export const deleteTrip = asyncHandler(async (req, res) => {
   const trip = await getOwnedTrip(req);
+  const active = await Booking.find({ trip: trip._id, status: { $in: ['pending', 'confirmed'] } }).select('_id');
   await Booking.updateMany(
     { trip: trip._id, status: { $in: ['pending', 'confirmed'] } },
     { status: 'cancelled', cancelledAt: new Date(), cancellationReason: 'Trip deleted by traveller.' }
@@ -212,6 +213,10 @@ export const deleteTrip = asyncHandler(async (req, res) => {
   await Review.deleteMany({ targetType: 'Trip', target: trip._id });
   await ItineraryItem.deleteMany({ trip: trip._id });
   await trip.deleteOne();
+  const cancelled = await Booking.find({ _id: { $in: active }, status: 'cancelled' });
+  for (const booking of cancelled) {
+    await notifyBookingStatus(booking, 'cancelled', booking.cancellationReason);
+  }
   sendSuccess(res, null, 'Trip deleted.');
 });
 

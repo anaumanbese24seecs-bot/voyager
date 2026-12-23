@@ -1,3 +1,5 @@
+import { toInstant } from '../utils/dates.js';
+
 const escapeIcsText = (value = '') =>
   String(value)
     .replace(/\\/g, '\\\\')
@@ -27,12 +29,6 @@ const toIcsDate = (date) => {
   )}${String(d.getUTCSeconds()).padStart(2, '0')}Z`;
 };
 
-const combineDateTime = (date, time = '09:00') => {
-  const d = new Date(date);
-  const [h, m] = (time || '09:00').split(':').map(Number);
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m, 0));
-};
-
 export const buildCalendar = (events, calendarName = 'Voyager Trip') => {
   const now = toIcsDate(new Date());
   const lines = [
@@ -42,13 +38,13 @@ export const buildCalendar = (events, calendarName = 'Voyager Trip') => {
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${escapeIcsText(calendarName)}`,
-    'X-WR-TIMEZONE:UTC',
+    'X-WR-TIMEZONE:Asia/Karachi',
   ];
 
   events.forEach((event, index) => {
-    const start = combineDateTime(event.date, event.startTime);
+    const start = toInstant(event.date, event.startTime);
     const end = event.endTime
-      ? combineDateTime(event.date, event.endTime)
+      ? toInstant(event.date, event.endTime)
       : new Date(start.getTime() + (event.durationMinutes || 90) * 60000);
     lines.push('BEGIN:VEVENT');
     lines.push(`UID:voyager-${event.id || index}-${start.getTime()}@voyager.example`);

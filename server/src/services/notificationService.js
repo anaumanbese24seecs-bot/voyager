@@ -6,14 +6,20 @@ import DepartureEstimate from '../models/DepartureEstimate.js';
 import { env } from '../config/env.js';
 import { getForecastForDate } from './weatherService.js';
 import { getTrafficAwareRoute } from './trafficService.js';
-import { formatDate } from '../utils/dates.js';
+import User from '../models/User.js';
+import { emailConfigured } from '../config/env.js';
+import { queueEmail } from './emailService.js';
+import { formatDate, localTimeLabel, toInstant } from '../utils/dates.js';
 
 const HOUR = 3600000;
 const DEPARTURE_CHANGE_THRESHOLD_MINUTES = 5;
 
 const pushConfigured = () => Boolean(env.vapid.publicKey && env.vapid.privateKey);
 
-const buildChannels = (user) => {
+// Keeps email to the reminders that matter; every reminder still appears in the app.
+const EMAILED_TYPES = ['booking_reminder', 'itinerary_reminder', 'departure_change'];
+
+const buildChannels = (user, { type, emailable = true }) => {
   const prefs = user.travelPreferences?.alertChannels || {};
   const notificationPrefs = user.notificationPreferences || {};
   const channels = [
@@ -32,12 +38,13 @@ const buildChannels = (user) => {
     },
   ];
 
-  if (prefs.email || notificationPrefs.email) {
+  if ((prefs.email || notificationPrefs.email) && emailable && EMAILED_TYPES.includes(type)) {
     channels.push({
       channel: 'email',
-      status: 'skipped',
-      detail:
-        'Email delivery is not configured in this deployment. In-app delivery and the .ics download are the working fallbacks.',
+      status: emailConfigured() ? 'pending' : 'skipped',
+      detail: emailConfigured()
+        ? 'Queued; it will be emailed at the scheduled time.'
+        : 'Email sending is not configured. In-app delivery and the .ics download still work.',
     });
   }
 
@@ -65,8 +72,8 @@ const buildChannels = (user) => {
   return channels;
 };
 
-const createIfNew = async (user, payload) => {
-  const channels = buildChannels(user);
+const createIfNew = async (user, { emailable, ...payload }) => {
+  const channels = buildChannels(user, { type: payload.type, emailable });
   try {
     await Notification.updateOne(
       { dedupeKey: payload.dedupeKey },
@@ -85,12 +92,6 @@ const createIfNew = async (user, payload) => {
 };
 
 const clampScheduled = (date) => new Date(Math.max(date.getTime(), Date.now()));
-
-const combineDateTime = (date, time = '09:00') => {
-  const d = new Date(date);
-  const [h, m] = (time || '09:00').split(':').map(Number);
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), h, m, 0));
-};
 
 const describeRoute = (route) => {
   if (!route) return 'Route time unavailable.';
@@ -113,7 +114,7 @@ const departureAdvice = async (item, trip) => {
 
   const probability = forecast.day?.precipitationProbability ?? 0;
   const buffer = probability >= 60 ? 20 : probability >= 30 ? 10 : 5;
-  const start = combineDateTime(item.date, item.startTime);
+  const start = toInstant(item.date, item.startTime);
   const leaveAt = new Date(start.getTime() - (route.routeMinutes + buffer) * 60000);
 
   return {
@@ -131,7 +132,7 @@ const departureAdvice = async (item, trip) => {
 
 const recordDepartureChange = async (user, item, trip, advice) => {
   const existing = await DepartureEstimate.findOne({ user: user._id, itineraryItem: item._id });
-  const leaveLabel = advice.leaveAt.toISOString().slice(11, 16);
+  const leaveLabel = localTimeLabel(advice.leaveAt);
 
   if (!existing) {
     await DepartureEstimate.create({
@@ -174,9 +175,9 @@ const recordDepartureChange = async (user, item, trip, advice) => {
   await createIfNew(user, {
     type: 'departure_change',
     title: `Departure time changed for ${item.title}`,
-    body: `Your advised departure moved ${Math.abs(differenceMinutes)} minutes ${direction}: from ${previousLeaveAt
-      .toISOString()
-      .slice(11, 16)} UTC to ${leaveLabel} UTC. ${describeRoute(advice)} Forecast: ${advice.forecast} (${advice.probability}% precipitation probability).`,
+    body: `Your advised departure moved ${Math.abs(differenceMinutes)} minutes ${direction}: from ${localTimeLabel(
+      previousLeaveAt
+    )} to ${leaveLabel}. ${describeRoute(advice)} Forecast: ${advice.forecast} (${advice.probability}% precipitation probability).`,
     relatedTrip: trip._id,
     relatedItineraryItem: item._id,
     scheduledFor: new Date(),
@@ -208,7 +209,7 @@ export const syncUserNotifications = async (user) => {
       date: { $gte: new Date(now.getTime() - 86400000), $lte: horizon },
     }).populate('trip', 'title accommodation');
     for (const booking of bookings) {
-      const start = combineDateTime(booking.date, booking.startTime || '09:00');
+      const start = toInstant(booking.date, booking.startTime || '09:00');
       const reminders = [
         { key: '24h', when: new Date(start.getTime() - 24 * HOUR), label: 'tomorrow' },
         { key: '2h', when: new Date(start.getTime() - 2 * HOUR), label: 'in a couple of hours' },
@@ -249,10 +250,12 @@ export const syncUserNotifications = async (user) => {
   for (const item of items) {
     const trip = tripById.get(String(item.trip));
     if (!trip) continue;
-    const start = combineDateTime(item.date, item.startTime);
+    const start = toInstant(item.date, item.startTime);
     if (prefs.itineraryReminders !== false) {
       await createIfNew(user, {
         type: 'itinerary_reminder',
+        // A booked item already gets a booking reminder email.
+        emailable: !item.booking,
         title: `Itinerary reminder: ${item.title}`,
         body: `${item.title} is planned for ${formatDate(item.date)} at ${item.startTime} in ${
           item.location?.name || trip.title
@@ -276,9 +279,9 @@ export const syncUserNotifications = async (user) => {
         await createIfNew(user, {
           type: 'departure_reminder',
           title: `Departure advice: ${item.title}`,
-          body: `Plan to leave ${trip.accommodation?.name || 'your accommodation'} around ${advice.leaveAt
-            .toISOString()
-            .slice(11, 16)} UTC. ${describeRoute(advice)} A ${advice.buffer}-minute weather buffer is included. Forecast: ${advice.forecast} (${advice.probability}% precipitation probability).`,
+          body: `Plan to leave ${trip.accommodation?.name || 'your accommodation'} around ${localTimeLabel(
+            advice.leaveAt
+          )}. ${describeRoute(advice)} A ${advice.buffer}-minute weather buffer is included. Forecast: ${advice.forecast} (${advice.probability}% precipitation probability).`,
           relatedTrip: trip._id,
           relatedItineraryItem: item._id,
           scheduledFor: clampScheduled(new Date(start.getTime() - 4 * HOUR)),
@@ -318,6 +321,38 @@ const clearBookingReminders = (booking) =>
     ],
   });
 
+const BOOKING_TEMPLATES = {
+  pending: 'bookingRequested',
+  confirmed: 'bookingConfirmed',
+  cancelled: 'bookingCancelled',
+};
+
+const emailBookingStatus = async (booking, status, note) => {
+  // Travellers record external bookings themselves, so there is nothing to confirm.
+  if (booking.type === 'external') return;
+  const user = await User.findById(booking.user);
+  if (!user?.isActive || user.travelPreferences?.alertChannels?.email === false) return;
+  await queueEmail({
+    dedupeKey: `booking:${booking._id}:${status}:${new Date(booking.updatedAt || Date.now()).getTime()}`,
+    user: user._id,
+    to: user.email,
+    template: BOOKING_TEMPLATES[status] || 'bookingStatus',
+    data: {
+      name: user.name,
+      status,
+      serviceName: booking.serviceName,
+      date: booking.date,
+      endDate: booking.endDate,
+      startTime: booking.startTime,
+      guests: booking.guests,
+      totalCost: booking.totalCost,
+      currency: booking.currency,
+      referenceNumber: booking.referenceNumber,
+      note: status === 'cancelled' ? note : '',
+    },
+  });
+};
+
 export const notifyBookingStatus = async (booking, status, note = '') => {
   if (status === 'cancelled') await clearBookingReminders(booking);
   const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
@@ -340,6 +375,7 @@ export const notifyBookingStatus = async (booking, status, note = '') => {
       meta: { status },
     }
   );
+  await emailBookingStatus(booking, status, note);
 };
 
 export const reminderCapabilities = () => ({
@@ -347,7 +383,7 @@ export const reminderCapabilities = () => ({
   calendar: true,
   browserPush: pushConfigured(),
   whatsapp: Boolean(env.whatsapp.enabled && env.whatsapp.phoneNumberId && env.whatsapp.accessToken),
-  email: false,
+  email: emailConfigured(),
   schedulerEnabled: env.scheduler.enabled,
   liveTraffic: Boolean(env.tomtomApiKey && env.externalApisEnabled),
 });

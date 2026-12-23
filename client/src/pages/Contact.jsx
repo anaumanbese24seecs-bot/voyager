@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import MapView from '../components/MapView';
 import { useAuth } from '../context/AuthContext';
+import { CONTACT } from '../config/contact';
 import api, { getApiError } from '../api/client';
 
 const emptyForm = { name: '', email: '', phone: '', subject: '', message: '' };
@@ -184,10 +185,10 @@ export default function Contact() {
               <span>•</span> Resort Road, Islamabad, Pakistan
             </p>
             <p>
-              <span>@</span> contact@voyager.example
+              <span>@</span> <a href={CONTACT.emailHref}>{CONTACT.email}</a>
             </p>
             <p>
-              <span>☎</span> +92 51 000 0000
+              <span>☎</span> <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
             </p>
             <div className="map-placeholder">
               <MapView

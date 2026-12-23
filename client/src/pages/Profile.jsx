@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import api, { getApiError } from '../api/client';
+import api, { getApiError, TOKEN_KEY } from '../api/client';
+import { PASSWORD_HINT } from '../utils/password';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { FieldError, Loader, PageHeader } from '../components/UI';
@@ -101,12 +102,14 @@ export default function Profile() {
     }
     setSavingPassword(true);
     try {
-      await api.put('/auth/password', {
+      const { data } = await api.put('/auth/password', {
         currentPassword: passwords.currentPassword,
         newPassword: passwords.newPassword,
       });
+      // The old token no longer works anywhere, so keep the replacement.
+      localStorage.setItem(TOKEN_KEY, data.data.token);
       setPasswords({ currentPassword: '', newPassword: '', confirm: '' });
-      showToast('Password changed successfully.');
+      showToast(data.message);
     } catch (error) {
       const parsed = getApiError(error);
       setPasswordError(parsed.message);
@@ -381,7 +384,7 @@ export default function Profile() {
                     checked={profile.alertEmail}
                     onChange={update}
                   />
-                  <span>Email copies (recorded on the notification)</span>
+                  <span>Email copies of reminders and booking updates</span>
                 </label>
                 <label className="check-line">
                   <input
@@ -403,9 +406,8 @@ export default function Profile() {
                 </label>
               </div>
               <div className="v-notice v-notice-info">
-                Email and WhatsApp are recorded as channels on each reminder. Voyager does not claim live
-                WhatsApp delivery without a configured provider — the notification centre always shows the
-                in-app copy.
+                Each reminder shows how it was delivered. Email and WhatsApp are only marked as sent when the
+                provider accepts the message, and the notification centre always keeps the in-app copy.
               </div>
               <div className="form-actions-row">
                 <button className="btn btn-primary" type="submit" disabled={savingProfile}>
@@ -451,6 +453,7 @@ export default function Profile() {
                     required
                   />
                   <FieldError>{passwordErrors.newPassword}</FieldError>
+                  <span className="muted small">{PASSWORD_HINT}.</span>
                 </div>
                 <div className="form-group">
                   <label htmlFor="confirm-password">Confirm new password</label>

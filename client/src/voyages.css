@@ -3303,3 +3303,34 @@
     transform: none;
   }
 }
+
+.verify-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  padding: 0.7rem 1.25rem;
+  background: #f4ebdd;
+  color: #342820;
+  font-size: 0.88rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.verify-banner button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: #7f3028;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.vx-field-hint {
+  color: rgba(52, 40, 32, 0.7);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}

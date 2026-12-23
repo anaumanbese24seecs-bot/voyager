@@ -60,7 +60,7 @@ export const subscribePush = asyncHandler(async (req, res) => {
         lastUsedAt: new Date(),
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
   );
   req.user.travelPreferences.alertChannels.browserPush = true;
   await req.user.save();

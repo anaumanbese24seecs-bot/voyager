@@ -17,7 +17,7 @@ Legend: **Complete** — working end to end with real persistence or a documente
 | FR5 | Redirect to external sites and log those bookings manually | Complete | Bookings page external form and provider list; `type: "external"` bookings; no false sync claims in the UI |
 | FR6 | Discover restaurants/places near accommodation on a map; filter by budget, cuisine, halal, distance, rating; add to itinerary | Complete | `ExploreNearby`; `/places/nearby` via OpenStreetMap Overpass/Nominatim; Leaflet map; filters, save place, add to trip; labelled demo fallback |
 | FR7 | Set a trip budget, see spending against it, filter/sort by budget | Complete | `budgetService` totals and category breakdown; trip dashboard budget section; price and budget filters across catalogues and nearby places |
-| FR8 | Reminders by in-app/phone, calendar event and WhatsApp; users choose channels | Implemented with disclosed limitation | `Notification` channel records with `sent`, `ready`, `pending`, `skipped` and `failed`; in-app centre; ICS downloads; browser push (VAPID + service worker); scheduler with retries; profile alert-channel switches. WhatsApp records `skipped`/`failed` without Meta credentials; email is explicitly `skipped` because no mail provider is configured |
+| FR8 | Reminders by in-app/phone, calendar event and WhatsApp; users choose channels | Implemented with disclosed limitation | `Notification` channel records with `sent`, `ready`, `pending`, `skipped` and `failed`; in-app centre; ICS downloads; browser push (VAPID + service worker); scheduler with retries; profile alert-channel switches. WhatsApp records `skipped`/`failed` without Meta credentials; email is sent through the Gmail API when configured, otherwise `skipped` |
 | FR9 | Time-sensitive reminders recalculate departure time using live traffic and weather and notify on change | Implemented with disclosed limitation | `departureAdvice` combines TomTom `traffic=true` routing when a key exists, otherwise OSRM route duration, with an Open-Meteo precipitation buffer; `DepartureEstimate` stores previous/current leave times and emits `departure_change` at a ≥5-minute shift. Without a TomTom key the notification says the result is an OSRM estimate, not live traffic |
 | FR10 | Rate and review completed services and trips | Complete | `Review` model, `/reviews` CRUD, `ReviewSection`, rating recalculation on create/update/delete, admin moderation |
 | FR11 | Admins add/edit/remove services, slots, prices and content, and view bookings and ratings | Complete | `/admin` dashboard; generic CRUD for destinations, resorts, spa services, activities, places and guides; booking status management; review moderation; statistics |
@@ -52,7 +52,7 @@ Legend: **Complete** — working end to end with real persistence or a documente
 | --- | --- |
 | Passwords hashed | bcryptjs with per-user salt; hash excluded from API responses |
 | HTTPS in production | Documented deployment requirement; no insecure transport assumptions in code |
-| Sessions secured and expiring | Signed JWT with configurable expiry; 401 interceptor clears stale sessions |
+| Sessions secured and expiring | Signed JWT with configurable expiry; password change or reset ends older sessions; single-use, hashed email verification and reset tokens |
 | Role-based access | `protect` and `adminOnly` middleware; ownership checks on trips, bookings, notifications and saved places |
 | Users see only their own itineraries | Every trip/booking/notification query is scoped to `req.user._id` |
 | Minimal personal data, validated input, XSS/injection prevention | Mongoose schema validation, `express-validator`, escaping on output, helmet, body-size limits, rate limiting |
@@ -71,7 +71,7 @@ Legend: **Complete** — working end to end with real persistence or a documente
 
 | Section | Required pages | Implemented route(s) |
 | --- | --- | --- |
-| Public | Home, About, Resort & Stay, Spa & Wellness, Activities, Destination Guides, Contact | `/`, `/about`, `/resorts`, `/resort-spa`, `/spa`, `/activities`, `/destinations`, `/guides`, `/contact`; plus `/privacy`, `/terms` |
+| Public | Home, About, Resort & Stay, Spa & Wellness, Activities, Destination Guides, Contact | `/`, `/about`, `/activities`, `/destinations`, `/guides`, `/contact`; plus `/privacy`, `/terms` |
 | Account | Sign up, Log in, Forgot Password, Profile & Preferences | `/register`, `/login`, `/forgot-password`, `/profile` |
 | Planner | My Voyages, Create Trip, Trip Planner, Explore Nearby, Budget Tracker, Booking Details & External Booking Log, Alerts Settings, Rate Your Trip | `/my-voyages`, `/my-voyages/new`, `/my-voyages/trips/:id`, `/itinerary`, `/nearby`, `/bookings`, `/notifications`; legacy `/trips` redirects; review forms on detail pages and the Trip Planner |
 | Admin | Admin Dashboard, Manage Services & Slots, Manage Content, Bookings & Ratings | `/admin` with Overview, Destinations, Resorts, Spa services, Activities, Places, Guides, Bookings, Users, Reviews and Messages tabs |
@@ -117,7 +117,7 @@ The navigation flow is preserved: Home → Atlas discovery → sign up → Creat
 | --- | --- |
 | No payment processing | Explicitly out of scope in the SRS |
 | No third-party booking sync | Skyscanner, Bookkaro and TicketWala offer no public sync API; bookings are logged manually and never presented as synchronised |
-| No email delivery provider | Email is recorded as a `skipped` channel rather than faking delivery; a provider can be added later behind the same notification service |
+| Email needs credentials | Sent through the Gmail API once configured; otherwise recorded as `skipped` rather than faking delivery |
 | WhatsApp requires Meta credentials and an approved template | The integration path and channel state are implemented; outbound template sending depends on deployment credentials |
 | Traffic is routed, not live | OSRM provides road-network durations; the UI and notifications state that this is an estimate |
 | Demonstration places during outages | Keeps discovery usable offline; every demo record is visibly labelled and carries fictional-data disclaimers |

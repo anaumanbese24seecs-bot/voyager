@@ -56,6 +56,10 @@ const run = async () => {
   if (env.nodeEnv === 'production') {
     throw new Error('Refusing to seed: NODE_ENV is "production". The seed deletes all Voyager data.');
   }
+  // This also protects MongoDB Atlas when the script is run from a developer's computer.
+  if (!/^mongodb:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\//.test(env.mongoUri)) {
+    throw new Error('Refusing to seed: this script wipes data and only runs on a local database. Use "npm run seed:demo" instead.');
+  }
   console.log(`Seeding ${redactUri(env.mongoUri)} - all Voyager collections in this database will be wiped.`);
   await connectDB(env.mongoUri);
   console.log('Clearing existing Voyager collections...');
@@ -69,7 +73,7 @@ const run = async () => {
   const admin = new User({
     name: 'Voyager Admin',
     email: 'admin@voyager.example',
-    phone: '+92 51 000 0000',
+    phone: '+92 308 8806651',
     role: 'admin',
     travelPreferences: {
       interests: ['Wellness', 'Nature'],

@@ -184,6 +184,8 @@ The client uses a Vite proxy (`/api` → `http://localhost:5000`) in development
 
 ## Demo accounts
 
+These exist only in a local database created by `npm run seed`. For fuller or hosted demo data use `npm run seed:demo` ([guide](docs/EMAIL-SETUP.md#5-demo-data)), which reads its passwords from environment variables.
+
 | Role | Email | Password |
 | --- | --- | --- |
 | Traveller | `traveler@voyager.example` | `Traveler123!` |
@@ -231,7 +233,7 @@ The Express API can be started with `npm start` in `server`.
 
 ## Deployment
 
-The submitted project runs locally with the setup above; **no public deployment is currently configured**. The repository and this README are the reproducible deployment path for a marker or demonstrator.
+The site runs on Render's free plan: <https://voyager-travel.onrender.com> (API: <https://voyager-wqif.onrender.com/api>). The first request after a quiet period can take about a minute. See [`docs/EMAIL-SETUP.md`](docs/EMAIL-SETUP.md) for every environment variable, Gmail setup and going live.
 
 For a production-style deployment:
 
@@ -239,14 +241,13 @@ For a production-style deployment:
 2. Deploy `server/` to a Node host such as Render, Railway or Fly.io. Use `npm ci` and `npm start`, and set at least `PORT`, `MONGODB_URI`, `JWT_SECRET` and `CLIENT_URL`. Add `TOMTOM_API_KEY`, `VAPID_*` and `WHATSAPP_*` only when those optional channels are wanted.
 3. Build the client with `npm ci && npm run build` in `client/`, then serve `client/dist` from a static host such as Netlify, Vercel or Cloudflare Pages. Set `VITE_API_URL` to the deployed API's `/api` URL **before** building.
 4. Use HTTPS for both origins. Browser push and service workers require a secure context, and the API's CORS configuration must include the deployed client origin in `CLIENT_URL`.
-5. Run `npm run seed` once against the deployed database, or load equivalent sample data.
+5. Run `npm run seed:catalogue`, or `npm run seed:demo` for demo data. Never run `npm run seed` there: it wipes data and refuses any database that is not local.
 
 Deployment limitations:
 
-- The deployment steps above were not executed for this submission; the verified environment is local. No public URL is claimed.
 - Browser push, WhatsApp delivery and TomTom live traffic remain credential-gated even in a deployment. Without keys, the UI and API label those channels as skipped or as an OSRM estimate.
-- Email delivery is not configured, and there is no online payment or third-party booking sync.
-- The reminder scheduler runs inside the API process, which is acceptable for the assignment demonstration but should move to a separate worker for production scale.
+- Email needs Gmail API credentials. There is no online payment or third-party booking sync.
+- The free server sleeps, so an hourly GitHub Actions job runs the reminders.
 
 ---
 
@@ -314,6 +315,12 @@ The client registers `public/sw.js`, which handles only `push` and `notification
 
 `server/src/services/notificationScheduler.js` runs inside the API process (no extra worker required for this assignment). It processes due notifications every `SCHEDULER_INTERVAL_MS`, tracks attempts and final status per channel, and stops after three failed attempts. Notifications are deduplicated with a unique `dedupeKey`, so repeated syncs do not create duplicates.
 
+On Render's free plan the process sleeps, so `.github/workflows/reminders.yml` calls `POST /api/internal/reminders/run` every hour. It creates upcoming reminders for every traveller and sends what is due.
+
+### Email
+
+Email goes through the Gmail API over HTTPS. Booking and reminder emails are saved in `emailmessages` with a unique key, so each event is emailed once, and are marked `sent` only after Gmail accepts them. Setup: [`docs/EMAIL-SETUP.md`](docs/EMAIL-SETUP.md).
+
 ### WhatsApp integration path
 
 To enable WhatsApp delivery, set `WHATSAPP_ENABLED=true` and provide `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` and an approved `WHATSAPP_TEMPLATE_NAME`. The server then calls the Meta Graph API template endpoint. If credentials are missing or Meta rejects the call, the channel is marked `skipped`/`failed` with the provider message; it is never recorded as delivered.
@@ -326,7 +333,11 @@ To enable WhatsApp delivery, set `WHATSAPP_ENABLED=true` and provide `WHATSAPP_P
 | --- | --- | --- |
 | `server` | `npm run dev` | Start the API with nodemon |
 | `server` | `npm start` | Start the API with Node |
-| `server` | `npm run seed` | Reset and reseed demo data |
+| `server` | `npm run seed` | Wipe and reseed a **local** database |
+| `server` | `npm run seed:demo` | Add demo data safely; dry run unless `--confirm=<database>` is given |
+| `server` | `npm run users:verify-existing` | Mark older accounts as verified; dry run by default |
+| `server` | `npm run email:test -- you@example.com` | Send one real test email |
+| `server` | `npm test` | Automated tests on a throwaway local database, with Google mocked |
 | `server` | `npm run test:smoke` | Run the read-only API smoke test against a running, seeded API |
 | `server` | `npm run test:acceptance` | Run the 32-test acceptance suite (creates and cleans up temporary records) |
 | `client` | `npm run dev` | Start the Vite dev server |
@@ -339,6 +350,7 @@ The smoke test accepts `BASE_URL`, `SMOKE_TRAVELLER_EMAIL`, `SMOKE_TRAVELLER_PAS
 
 ## Documentation
 
+- [`docs/EMAIL-SETUP.md`](docs/EMAIL-SETUP.md) — Gmail, environment variables, reminders, demo data and going live
 - [`docs/API.md`](docs/API.md) — endpoint reference, authentication, payloads and errors
 - [`docs/TESTING.md`](docs/TESTING.md) — automated smoke test plus a role-by-role manual checklist
 - [`docs/FEATURE-COVERAGE.md`](docs/FEATURE-COVERAGE.md) — how Assignment 1 requirements and Assignment 2 design intent map to the implementation
@@ -359,11 +371,12 @@ The smoke test accepts `BASE_URL`, `SMOKE_TRAVELLER_EMAIL`, `SMOKE_TRAVELLER_PAS
 
 - **No online payments.** Bookings are requests recorded in the database.
 - **No third-party booking sync.** External bookings are logged manually, matching the assignment assumption that Skyscanner/Bookkaro/TicketWala expose no sync API.
-- **Email is not delivered.** The channel is recorded as skipped/unavailable.
+- **Email needs Gmail API credentials.** Without them it is recorded as skipped.
+- **Times are shown in Pakistan time (PKT)**, including for tours abroad.
 - **WhatsApp requires approved Meta credentials.** Without them the channel is marked skipped and the app remains fully usable.
 - **Live traffic requires a TomTom key.** Without it departure advice uses an OSRM route estimate and labels it as such.
 - **Browser push requires VAPID keys and browser permission.** The server returns `skipped` when no subscription or keys exist; in-app reminders always remain.
-- **The reminder scheduler runs in the API process.** This is suitable for the assignment demo but a production deployment would use a separate worker/queue.
+- **Hosted reminders run hourly**, so they can be up to about an hour late.
 - **Demonstration place data replaces live places during outages.** Demonstration records are visibly labelled in the UI and API.
 - **Maps require network access for tiles.** The rest of the itinerary still works without them.
 - **Destination discovery mixes editorial and database content.** The Atlas includes curated editorial destinations plus records added through the admin catalogue; not every card has a MongoDB destination record.

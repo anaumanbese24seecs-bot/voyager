@@ -20,7 +20,7 @@ const content = {
       },
       {
         heading: 'Notifications',
-        body: 'Reminders are generated from your bookings and itinerary. In-app delivery is always recorded. Email and WhatsApp are recorded as channels with an explicit skipped or pending status when no provider is configured; Voyager does not claim live delivery without one.',
+        body: 'Reminders are generated from your bookings and itinerary. In-app delivery is always recorded. Account and booking emails are sent through Google Gmail, so Google processes your email address and the message. Email and WhatsApp are marked as sent only when the provider accepts the message. You can turn reminder and booking emails off in Profile.',
       },
       {
         heading: 'Your controls',

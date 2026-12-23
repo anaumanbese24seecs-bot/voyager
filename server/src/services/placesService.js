@@ -1,4 +1,5 @@
 import { env } from '../config/env.js';
+import { CONTACT } from '../config/contact.js';
 import Place from '../models/Place.js';
 import { haversineKm } from '../utils/dates.js';
 
@@ -92,7 +93,7 @@ const fetchOverpassPlaces = async ({ lat, lng, radiusMeters = 8000, categories =
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
-      'User-Agent': 'VoyagerWellnessTravel/1.0 (university project; contact@voyager.example)',
+      'User-Agent': `VoyagerWellnessTravel/1.0 (university project; ${CONTACT.email})`,
     },
     body: new URLSearchParams({ data: query }),
     signal: AbortSignal.timeout(OVERPASS_TIMEOUT_MS),

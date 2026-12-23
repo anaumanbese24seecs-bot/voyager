@@ -1,10 +1,11 @@
 import app from './app.js';
 import { connectDB } from './config/db.js';
-import { env } from './config/env.js';
+import { assertProductionConfig, env } from './config/env.js';
 import { startReminderScheduler } from './services/notificationScheduler.js';
 
 const start = async () => {
   try {
+    assertProductionConfig();
     await connectDB(env.mongoUri);
     app.listen(env.port, () => {
       // eslint-disable-next-line no-console

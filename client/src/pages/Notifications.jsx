@@ -246,7 +246,9 @@ export default function Notifications() {
               <span className={`source-badge ${capabilities?.whatsapp ? 'source-live' : 'source-demo'}`}>
                 {capabilities?.whatsapp ? 'WhatsApp configured' : 'WhatsApp not configured'}
               </span>
-              <span className="source-badge source-demo">Email not configured</span>
+              <span className={`source-badge ${capabilities?.email ? 'source-live' : 'source-demo'}`}>
+                {capabilities?.email ? 'Email available' : 'Email not configured'}
+              </span>
             </div>
             <p className="muted small">
               {pushState.supported

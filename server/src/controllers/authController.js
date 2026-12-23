@@ -1,14 +1,41 @@
+import bcrypt from 'bcryptjs';
 import User from '../models/User.js';
+import { emailConfigured, verificationEnforced } from '../config/env.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 import { signToken } from '../middleware/auth.js';
 import { sendSuccess } from '../utils/response.js';
+import { consumeAuthToken, issueAuthToken, revokeAuthTokens } from '../services/authTokenService.js';
+import { queueEmail, sendSecretEmail } from '../services/emailService.js';
 
 const normalizeEmail = (email) => String(email || '').trim().toLowerCase();
 
-const authPayload = (user, token) => ({
-  token,
-  user: user.toSafeJSON(),
+const publicUser = (user) => ({
+  ...user.toSafeJSON(),
+  // Tells the website whether to show the "confirm your email" reminder.
+  verificationPending: !user.isEmailVerified() && emailConfigured(),
+  verificationRequired: !user.isEmailVerified() && verificationEnforced(),
 });
+
+const authPayload = (user, token) => ({ token, user: publicUser(user) });
+
+// Compared against when no account matches, so both cases take about the same time.
+const DUMMY_HASH = bcrypt.hashSync('voyager-no-such-account', 12);
+
+const sendVerification = async (user, options) => {
+  const token = await issueAuthToken(user._id, 'verify_email', options);
+  if (!token) return { status: 'skipped' };
+  return sendSecretEmail({ to: user.email, template: 'verifyEmail', data: { name: user.name, token } });
+};
+
+// Runs after the response, so timing does not reveal whether an account exists.
+const afterResponse = (task) => {
+  setImmediate(() => {
+    task().catch((error) => {
+      // eslint-disable-next-line no-console
+      console.error('[auth] background task failed:', error.message);
+    });
+  });
+};
 
 export const register = asyncHandler(async (req, res) => {
   const { name, email, password, phone = '' } = req.body;
@@ -18,20 +45,21 @@ export const register = asyncHandler(async (req, res) => {
 
   const user = new User({ name, email: normalized, phone, whatsappNumber: phone });
   user.role = 'user';
+  user.emailVerified = false;
   await user.setPassword(password);
   await user.save();
 
   const token = signToken(user);
+  if (emailConfigured()) afterResponse(() => sendVerification(user));
   sendSuccess(res, authPayload(user, token), 'Welcome to Voyager. Your account is ready.', 201);
 });
 
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
   const user = await User.findOne({ email: normalizeEmail(email) }).select('+passwordHash');
-  if (!user) throw new ApiError(401, 'Invalid email or password.');
+  const matches = await bcrypt.compare(String(password), user?.passwordHash || DUMMY_HASH);
+  if (!user || !matches) throw new ApiError(401, 'Invalid email or password.');
   if (!user.isActive) throw new ApiError(403, 'This account has been deactivated. Please contact support.');
-  const matches = await user.comparePassword(password);
-  if (!matches) throw new ApiError(401, 'Invalid email or password.');
   user.lastLoginAt = new Date();
   await user.save({ validateBeforeSave: false });
   const token = signToken(user);
@@ -39,7 +67,7 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const getMe = asyncHandler(async (req, res) => {
-  sendSuccess(res, { user: req.user.toSafeJSON() }, 'Profile loaded.');
+  sendSuccess(res, { user: publicUser(req.user) }, 'Profile loaded.');
 });
 
 export const updateMe = asyncHandler(async (req, res) => {
@@ -96,17 +124,77 @@ export const updateMe = asyncHandler(async (req, res) => {
   }
 
   await user.save();
-  sendSuccess(res, { user: user.toSafeJSON() }, 'Your profile has been updated.');
+  sendSuccess(res, { user: publicUser(user) }, 'Your profile has been updated.');
 });
 
 export const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
   const user = await User.findById(req.user._id).select('+passwordHash');
   const matches = await user.comparePassword(currentPassword);
-  if (!matches) throw new ApiError(401, 'Your current password is incorrect.');
+  if (!matches) throw new ApiError(400, 'Your current password is incorrect.');
   await user.setPassword(newPassword);
+  user.tokenVersion = (user.tokenVersion || 0) + 1;
   await user.save();
-  sendSuccess(res, null, 'Password changed successfully.');
+  await revokeAuthTokens(user._id);
+  // Other devices are signed out; this one continues with a fresh token.
+  sendSuccess(res, { token: signToken(user) }, 'Password changed. Other devices have been signed out.');
+});
+
+export const verifyEmail = asyncHandler(async (req, res) => {
+  const userId = await consumeAuthToken(req.body.token, 'verify_email');
+  const user = userId && (await User.findById(userId));
+  if (!user || !user.isActive) {
+    throw new ApiError(400, 'This link is invalid, already used or expired. Request a new one.');
+  }
+  user.emailVerified = true;
+  user.emailVerifiedAt = new Date();
+  await user.save();
+  await queueEmail({
+    dedupeKey: `welcome:${user._id}`,
+    user: user._id,
+    to: user.email,
+    template: 'welcome',
+    data: { name: user.name },
+  });
+  sendSuccess(res, null, 'Your email address is confirmed.');
+});
+
+export const resendVerification = asyncHandler(async (req, res) => {
+  const email = normalizeEmail(req.body.email);
+  afterResponse(async () => {
+    const user = await User.findOne({ email, isActive: true });
+    if (user && !user.isEmailVerified()) await sendVerification(user);
+  });
+  sendSuccess(res, null, 'If that account still needs confirming, a new link is on its way.');
+});
+
+export const forgotPassword = asyncHandler(async (req, res) => {
+  const email = normalizeEmail(req.body.email);
+  afterResponse(async () => {
+    const user = await User.findOne({ email, isActive: true });
+    if (!user || !emailConfigured()) return;
+    const token = await issueAuthToken(user._id, 'reset_password');
+    if (token) await sendSecretEmail({ to: user.email, template: 'resetPassword', data: { token } });
+  });
+  sendSuccess(res, null, 'If an account uses that address, a reset link is on its way. It expires in 30 minutes.');
+});
+
+export const resetPassword = asyncHandler(async (req, res) => {
+  const userId = await consumeAuthToken(req.body.token, 'reset_password');
+  const user = userId && (await User.findById(userId).select('+passwordHash'));
+  if (!user || !user.isActive) {
+    throw new ApiError(400, 'This link is invalid, already used or expired. Request a new one.');
+  }
+  await user.setPassword(req.body.password);
+  user.tokenVersion = (user.tokenVersion || 0) + 1;
+  // Opening the link proves the person owns this address.
+  if (!user.isEmailVerified()) {
+    user.emailVerified = true;
+    user.emailVerifiedAt = new Date();
+  }
+  await user.save();
+  await revokeAuthTokens(user._id);
+  sendSuccess(res, null, 'Your password has been changed. Please sign in.');
 });
 
 export const logout = asyncHandler(async (req, res) => {

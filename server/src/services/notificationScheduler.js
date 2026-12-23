@@ -1,10 +1,16 @@
 import Notification from '../models/Notification.js';
+import Booking from '../models/Booking.js';
+import Trip from '../models/Trip.js';
 import User from '../models/User.js';
 import { env } from '../config/env.js';
 import { sendPushToUser } from './pushService.js';
+import { isUndeliverable, processPendingEmails, queueEmail } from './emailService.js';
+import { syncUserNotifications } from './notificationService.js';
 import { sendWhatsAppTemplate } from './whatsappService.js';
 
 const MAX_ATTEMPTS = 3;
+// If the server was asleep for longer than this, the reminder is too old to email.
+const EMAIL_EXPIRY_MS = 6 * 3600000;
 
 const applyResult = (channel, result) => {
   channel.attempts = (channel.attempts || 0) + 1;
@@ -47,11 +53,11 @@ export const processDueNotifications = async ({ userId = null, now = new Date() 
 
   for (const notification of notifications) {
     const user = await User.findById(notification.user);
-    if (!user) {
+    if (!user?.isActive) {
       notification.channels.forEach((channel) => {
         if (channel.status === 'pending') {
           channel.status = 'failed';
-          channel.detail = 'The account no longer exists.';
+          channel.detail = 'The account no longer exists or is deactivated.';
         }
       });
       await notification.save();
@@ -89,9 +95,33 @@ export const processDueNotifications = async ({ userId = null, now = new Date() 
         if (channel.status === 'sent') delivered += 1;
         else if (channel.status === 'failed') failed += 1;
       } else if (channel.channel === 'email') {
-        channel.status = 'skipped';
-        channel.detail =
-          'Email delivery is not configured in this deployment. In-app delivery and the .ics download are the working fallbacks.';
+        if (now - notification.scheduledFor > EMAIL_EXPIRY_MS || user.travelPreferences?.alertChannels?.email === false) {
+          channel.status = 'skipped';
+          channel.detail = 'Not emailed: the reminder was out of date or reminder emails are turned off.';
+          continue;
+        }
+        const message = await queueEmail({
+          dedupeKey: `notification:${notification._id}`,
+          user: user._id,
+          to: user.email,
+          template: 'tripReminder',
+          data: {
+            name: user.name,
+            title: notification.title,
+            body: notification.body,
+            tripId: notification.relatedTrip ? String(notification.relatedTrip) : '',
+          },
+          wait: true,
+        });
+        channel.attempts = message.attempts || 0;
+        channel.lastAttemptAt = new Date();
+        channel.detail = message.detail || '';
+        // "sending" means another worker has it; check again next time.
+        channel.status = message.status === 'sending' ? 'pending' : message.status;
+        if (channel.status === 'sent') {
+          channel.sentAt = message.sentAt;
+          delivered += 1;
+        } else if (channel.status === 'failed') failed += 1;
       }
     }
 
@@ -105,6 +135,41 @@ export const processDueNotifications = async ({ userId = null, now = new Date() 
   return { processed, delivered, failed };
 };
 
+let jobRunning = false;
+
+// Run by an external schedule, because Render's free plan puts the server to sleep.
+// It creates upcoming reminders for everyone, then sends whatever is due.
+export const runReminderJob = async () => {
+  if (jobRunning) return { alreadyRunning: true };
+  jobRunning = true;
+  const result = { users: 0, userErrors: 0 };
+  try {
+    const today = new Date(Date.now() - 86400000);
+    const horizon = new Date(Date.now() + 30 * 86400000);
+    const [bookers, travellers] = await Promise.all([
+      Booking.distinct('user', { status: { $in: ['pending', 'confirmed'] }, date: { $gte: today, $lte: horizon } }),
+      Trip.distinct('user', { status: { $nin: ['cancelled', 'completed'] }, endDate: { $gte: today }, startDate: { $lte: horizon } }),
+    ]);
+    const users = User.find({ _id: { $in: [...bookers, ...travellers] }, isActive: true }).cursor();
+    for await (const user of users) {
+      if (isUndeliverable(user.email)) continue;
+      try {
+        await syncUserNotifications(user);
+        result.users += 1;
+      } catch (error) {
+        result.userErrors += 1;
+        // eslint-disable-next-line no-console
+        console.error('[reminders] could not prepare reminders for one user:', error.message);
+      }
+    }
+    result.notifications = await processDueNotifications();
+    result.emails = await processPendingEmails();
+    return result;
+  } finally {
+    jobRunning = false;
+  }
+};
+
 let timer = null;
 let running = false;
 
@@ -113,6 +178,7 @@ const tick = async () => {
   running = true;
   try {
     const result = await processDueNotifications();
+    await processPendingEmails();
     if (result.processed) {
       // eslint-disable-next-line no-console
       console.log(

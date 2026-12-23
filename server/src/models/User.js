@@ -53,6 +53,11 @@ const userSchema = new mongoose.Schema(
       marketing: { type: Boolean, default: false },
     },
     savedPlaces: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Place' }],
+    // No default: accounts created before verification existed have no value and count as verified.
+    emailVerified: { type: Boolean },
+    emailVerifiedAt: { type: Date },
+    // Raised on password change or reset, which signs out every older session.
+    tokenVersion: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
   },
@@ -63,6 +68,7 @@ const userSchema = new mongoose.Schema(
     toJSON: {
       transform(doc, ret) {
         delete ret.passwordHash;
+        delete ret.tokenVersion;
         return ret;
       },
     },
@@ -78,9 +84,15 @@ userSchema.methods.comparePassword = function comparePassword(password) {
   return bcrypt.compare(password, this.passwordHash);
 };
 
+userSchema.methods.isEmailVerified = function isEmailVerified() {
+  return this.emailVerified !== false;
+};
+
 userSchema.methods.toSafeJSON = function toSafeJSON() {
   const obj = this.toObject();
   delete obj.passwordHash;
+  delete obj.tokenVersion;
+  obj.emailVerified = this.isEmailVerified();
   return obj;
 };
 

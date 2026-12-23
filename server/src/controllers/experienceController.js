@@ -21,7 +21,9 @@ const mapService = (doc, serviceType) => {
     serviceType,
     title: raw.name,
     duration:
-      raw.durationMinutes >= 60
+      raw.durationMinutes >= 1440
+        ? `${Math.ceil(raw.durationMinutes / 1440)} days`
+        : raw.durationMinutes >= 60
         ? `${Math.floor(raw.durationMinutes / 60)} hr${raw.durationMinutes % 60 ? ` ${raw.durationMinutes % 60} min` : ''}`
         : `${raw.durationMinutes} minutes`,
     priceFormatted: `PKR ${Number(raw.price || 0).toLocaleString()}`,
