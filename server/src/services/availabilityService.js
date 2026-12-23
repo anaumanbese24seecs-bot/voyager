@@ -110,15 +110,23 @@ export const getResortAvailability = async (resort, checkIn, checkOut) => {
     err.statusCode = 422;
     throw err;
   }
-  const overlapping = await Booking.countDocuments({
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  if (start < today) {
+    const err = new Error('Check-in cannot be in the past.');
+    err.statusCode = 422;
+    throw err;
+  }
+  const overlapping = await Booking.find({
     type: 'resort',
     serviceModel: 'Resort',
     service: resort._id,
     status: { $in: ACTIVE_STATUSES },
     date: { $lt: end },
     endDate: { $gt: start },
-  });
-  const roomsLeft = Math.max(0, (resort.roomsAvailable || 0) - overlapping);
+  }).select('rooms');
+  const roomsBooked = overlapping.reduce((sum, booking) => sum + (booking.rooms || 1), 0);
+  const roomsLeft = Math.max(0, (resort.roomsAvailable || 0) - roomsBooked);
   return {
     checkIn,
     checkOut,

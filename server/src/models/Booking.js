@@ -34,6 +34,8 @@ const bookingSchema = new mongoose.Schema(
     startTime: { type: String, default: '', match: OPTIONAL_TIME },
     endTime: { type: String, default: '', match: OPTIONAL_TIME },
     guests: { type: Number, default: 1, min: 1, max: 20 },
+    // Rooms reserved by a resort stay; other booking types keep the default.
+    rooms: { type: Number, default: 1, min: 1 },
     totalCost: { type: Number, default: 0, min: 0 },
     currency: { type: String, default: 'PKR' },
     status: {

@@ -281,6 +281,7 @@ Index: `{ trip, date, startTime }`.
 | `endDate` | Date | Used for resort stays |
 | `startTime` / `endTime` | String | `HH:MM` |
 | `guests` | Number | 1–20, default 1 |
+| `rooms` | Number | Default 1, ≥ 1; rooms reserved by a resort stay |
 | `totalCost` | Number | ≥ 0 |
 | `currency` | String | Default `PKR` |
 | `status` | String | Enum `pending` / `confirmed` / `cancelled` / `completed` |

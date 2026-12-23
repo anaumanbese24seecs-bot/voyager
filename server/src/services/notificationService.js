@@ -301,7 +301,25 @@ export const syncUserNotifications = async (user) => {
   return true;
 };
 
+// Drops reminders that have not fired yet, e.g. after a cancellation or a new time.
+// The next sync recreates them if the booking or item is still active.
+export const clearUpcomingReminders = (match) =>
+  Notification.deleteMany({
+    ...match,
+    type: { $in: ['booking_reminder', 'itinerary_reminder', 'departure_reminder', 'departure_change'] },
+    scheduledFor: { $gt: new Date() },
+  });
+
+const clearBookingReminders = (booking) =>
+  clearUpcomingReminders({
+    $or: [
+      { relatedBooking: booking._id },
+      ...(booking.itineraryItem ? [{ relatedItineraryItem: booking.itineraryItem }] : []),
+    ],
+  });
+
 export const notifyBookingStatus = async (booking, status, note = '') => {
+  if (status === 'cancelled') await clearBookingReminders(booking);
   const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
   await createIfNew(
     {

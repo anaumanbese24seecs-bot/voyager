@@ -8,6 +8,7 @@ import { ApiError, asyncHandler } from '../utils/ApiError.js';
 import { buildMeta, parsePagination, sendSuccess } from '../utils/response.js';
 import { assertSlotAvailable, getResortAvailability } from '../services/availabilityService.js';
 import { notifyBookingStatus } from '../services/notificationService.js';
+import { withLock } from '../utils/keyedLock.js';
 import { nightsBetween, parseDateOnly, addMinutesToTime } from '../utils/dates.js';
 
 const makeReference = (prefix = 'VYG') =>
@@ -75,7 +76,7 @@ const attachItineraryItem = async (booking, { trip, location, durationMinutes, n
   return item;
 };
 
-export const createBooking = asyncHandler(async (req, res) => {
+const submitBooking = async (req, res) => {
   const { type, tripId, guests = 1, notes = '', provider = 'Voyager' } = req.body;
   const trip = await getOwnedTrip(tripId, req.user._id);
   const date = parseDateOnly(req.body.date);
@@ -151,6 +152,7 @@ export const createBooking = asyncHandler(async (req, res) => {
       startTime: resort.checkInTime || '14:00',
       endTime: resort.checkOutTime || '11:00',
       guests: Math.max(1, Number(guests)),
+      rooms,
       totalCost: Number(resort.pricePerNight) * nights * rooms,
       currency: resort.currency || 'PKR',
       status: 'pending',
@@ -223,7 +225,13 @@ export const createBooking = asyncHandler(async (req, res) => {
     booking.type === 'external' ? 'External booking recorded.' : 'Booking request submitted.',
     201
   );
-});
+};
+
+export const createBooking = asyncHandler((req, res) =>
+  req.body.serviceId
+    ? withLock(String(req.body.serviceId), () => submitBooking(req, res))
+    : submitBooking(req, res)
+);
 
 export const listBookings = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);

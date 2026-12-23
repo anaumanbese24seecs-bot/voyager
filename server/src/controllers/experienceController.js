@@ -43,6 +43,15 @@ const buildFilter = (query) => {
   return filter;
 };
 
+const SORTS = {
+  'price-asc': { price: 1, name: 1 },
+  'price-desc': { price: -1, name: 1 },
+  rating: { ratingAverage: -1, name: 1 },
+  duration: { durationMinutes: 1, name: 1 },
+};
+const sortFor = (query) =>
+  Object.hasOwn(SORTS, String(query.sort)) ? SORTS[query.sort] : { featured: -1, ratingAverage: -1, name: 1 };
+
 export const listExperiences = asyncHandler(async (req, res) => {
   const { page, limit, skip } = parsePagination(req.query);
   const filter = buildFilter(req.query);
@@ -80,7 +89,7 @@ export const listSpas = asyncHandler(async (req, res) => {
     if (destination) filter.destination = destination._id;
   }
   const [items, total] = await Promise.all([
-    SpaService.find(filter).populate('destination', 'name slug country').populate('resort', 'name slug').sort({ featured: -1, ratingAverage: -1 }).skip(skip).limit(limit),
+    SpaService.find(filter).populate('destination', 'name slug country').populate('resort', 'name slug').sort(sortFor(req.query)).skip(skip).limit(limit),
     SpaService.countDocuments(filter),
   ]);
   sendSuccess(res, items.map((item) => mapService(item, 'spa')), 'Spa services loaded.', 200, buildMeta({ page, limit, total }));
@@ -94,7 +103,7 @@ export const listActivities = asyncHandler(async (req, res) => {
     if (destination) filter.destination = destination._id;
   }
   const [items, total] = await Promise.all([
-    Activity.find(filter).populate('destination', 'name slug country').populate('resort', 'name slug').sort({ featured: -1, ratingAverage: -1 }).skip(skip).limit(limit),
+    Activity.find(filter).populate('destination', 'name slug country').populate('resort', 'name slug').sort(sortFor(req.query)).skip(skip).limit(limit),
     Activity.countDocuments(filter),
   ]);
   sendSuccess(res, items.map((item) => mapService(item, 'activity')), 'Activities loaded.', 200, buildMeta({ page, limit, total }));

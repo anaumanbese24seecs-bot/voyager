@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Resort from '../models/Resort.js';
 import SpaService from '../models/SpaService.js';
 import Activity from '../models/Activity.js';
@@ -19,7 +20,8 @@ export const recalculateTargetRating = async (targetType, targetId) => {
   if (!config) return;
   const Review = (await import('../models/Review.js')).default;
   const stats = await Review.aggregate([
-    { $match: { targetType, target: targetId, isVisible: true } },
+    // aggregate() does not cast ids, so a string id from a request would match nothing.
+    { $match: { targetType, target: new mongoose.Types.ObjectId(String(targetId)), isVisible: true } },
     { $group: { _id: '$target', average: { $avg: '$rating' }, count: { $sum: 1 } } },
   ]);
   const average = stats[0]?.average ? Math.round(stats[0].average * 10) / 10 : 0;

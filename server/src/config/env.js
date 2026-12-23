@@ -13,7 +13,7 @@ export const env = {
   mongoUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/voyager',
   jwtSecret: process.env.JWT_SECRET || 'voyager-development-secret-do-not-use-in-production',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  clientUrl: process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173',
+  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
   externalApisEnabled: asBool(process.env.EXTERNAL_APIS_ENABLED, true),
   overpassUrl: process.env.OVERPASS_URL || 'https://overpass-api.de/api/interpreter',
   nominatimUrl: process.env.NOMINATIM_URL || 'https://nominatim.openstreetmap.org',

@@ -6,11 +6,15 @@ import Destination from '../models/Destination.js';
 import Resort from '../models/Resort.js';
 import SpaService from '../models/SpaService.js';
 import Activity from '../models/Activity.js';
+import DepartureEstimate from '../models/DepartureEstimate.js';
+import Notification from '../models/Notification.js';
+import Review from '../models/Review.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 import { buildMeta, parsePagination, sendSuccess } from '../utils/response.js';
 import { getBudgetSummary } from '../services/budgetService.js';
 import { buildCalendar } from '../services/icsService.js';
 import { parseDateOnly, nightsBetween } from '../utils/dates.js';
+import { clearUpcomingReminders } from '../services/notificationService.js';
 import { getWeather } from '../services/weatherService.js';
 
 const ownershipFilter = (req) => ({ _id: req.params.id, user: req.user._id });
@@ -199,6 +203,13 @@ export const deleteTrip = asyncHandler(async (req, res) => {
     { trip: trip._id, status: { $in: ['pending', 'confirmed'] } },
     { status: 'cancelled', cancelledAt: new Date(), cancellationReason: 'Trip deleted by traveller.' }
   );
+  // Keep the bookings as history, but do not leave them pointing at deleted records.
+  await Booking.updateMany({ trip: trip._id }, { $unset: { trip: 1, itineraryItem: 1 } });
+  // Upcoming reminders must not fire for a deleted trip; past ones stay as history without the link.
+  await clearUpcomingReminders({ relatedTrip: trip._id });
+  await Notification.updateMany({ relatedTrip: trip._id }, { $unset: { relatedTrip: 1, relatedItineraryItem: 1 } });
+  await DepartureEstimate.deleteMany({ trip: trip._id });
+  await Review.deleteMany({ targetType: 'Trip', target: trip._id });
   await ItineraryItem.deleteMany({ trip: trip._id });
   await trip.deleteOne();
   sendSuccess(res, null, 'Trip deleted.');
@@ -273,7 +284,9 @@ export const updateItineraryItem = asyncHandler(async (req, res) => {
     item.date = date;
   }
   if (req.body.location) item.location = normalizeLocation(req.body.location);
+  const rescheduled = item.isModified('date') || item.isModified('startTime') || item.isModified('status');
   await item.save();
+  if (rescheduled) await clearUpcomingReminders({ relatedItineraryItem: item._id });
   sendSuccess(res, item, 'Itinerary item updated.');
 });
 
@@ -289,6 +302,9 @@ export const deleteItineraryItem = asyncHandler(async (req, res) => {
     }
   }
   await item.deleteOne();
+  await clearUpcomingReminders({ relatedItineraryItem: item._id });
+  await Notification.updateMany({ relatedItineraryItem: item._id }, { $unset: { relatedItineraryItem: 1 } });
+  await DepartureEstimate.deleteMany({ itineraryItem: item._id });
   sendSuccess(res, null, 'Itinerary item removed.');
 });
 

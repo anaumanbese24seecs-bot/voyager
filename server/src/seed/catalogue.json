@@ -1,0 +1,1928 @@
+{
+  "Destination": [
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ee3",
+      "name": "The Amalfi Coast",
+      "slug": "amalfi-coast",
+      "country": "Italy",
+      "region": "Campania",
+      "tagline": "Cliffside wellness retreats and seaside dining.",
+      "description": "Cliffside wellness retreats and seaside dining, photographed with the warmth of a travel journal.",
+      "longDescription": "The Amalfi Coast is a slow traveller’s dream: lemon groves above the sea, pale villages stacked into the cliffs and long lunches that turn into sunset walks. Voyager’s coastal programme pairs restorative spa rituals with boat-free coastal hikes, family-run trattorias and quiet terraces where the only appointment is the light.",
+      "heroImage": "/images/amalfi-coast.jpg",
+      "gallery": [
+        "/images/amalfi-coast.jpg",
+        "/images/guide-amalfi.jpg",
+        "/images/resort-amalfi.jpg"
+      ],
+      "bestSeason": "May – October",
+      "fromPricePKR": 85000,
+      "coordinates": {
+        "lat": 40.6333,
+        "lng": 14.6029
+      },
+      "tags": [
+        "Coastal",
+        "Spa",
+        "Dining",
+        "Hiking"
+      ],
+      "featured": true,
+      "published": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ee4",
+      "name": "Hunza Valley",
+      "slug": "hunza-valley",
+      "country": "Pakistan",
+      "region": "Gilgit-Baltistan",
+      "tagline": "Mountain serenity and northern hospitality.",
+      "description": "Mountain serenity and northern hospitality, a short flight from the everyday.",
+      "longDescription": "Hunza rewards travellers who take their time. Apricot orchards, glacial rivers and 7,000-metre peaks frame a valley where hospitality is a craft. Days begin with yoga on a garden terrace, continue along old irrigation channels and end around a shared table of chapshuro and seasonal apricot cake.",
+      "heroImage": "/images/hunza-valley.jpg",
+      "gallery": [
+        "/images/hunza-valley.jpg",
+        "/images/guide-hunza.jpg",
+        "/images/resort-hunza.jpg"
+      ],
+      "bestSeason": "April – October",
+      "fromPricePKR": 62000,
+      "coordinates": {
+        "lat": 36.3167,
+        "lng": 74.65
+      },
+      "tags": [
+        "Mountains",
+        "Wellness",
+        "Hiking",
+        "Culture"
+      ],
+      "featured": true,
+      "published": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ee5",
+      "name": "Greek Islands",
+      "slug": "greek-islands",
+      "country": "Greece",
+      "region": "Cyclades",
+      "tagline": "Whitewashed streets and tranquil seas.",
+      "description": "Whitewashed streets and tranquil seas for a quietly sunlit reset.",
+      "longDescription": "The Cyclades are best read slowly: a morning swim, a shaded courtyard, a path along the caldera before the day heats up. Voyager’s island journal leans into the quiet hours with sunrise movement, small tavernas and long views over the Aegean.",
+      "heroImage": "/images/greek-islands.jpg",
+      "gallery": [
+        "/images/greek-islands.jpg",
+        "/images/resort-greece.jpg",
+        "/images/guide-greece.jpg"
+      ],
+      "bestSeason": "April – June · September – October",
+      "fromPricePKR": 94000,
+      "coordinates": {
+        "lat": 36.3932,
+        "lng": 25.4615
+      },
+      "tags": [
+        "Islands",
+        "Sea",
+        "Wellness",
+        "Slow travel"
+      ],
+      "featured": true,
+      "published": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ee6",
+      "name": "Ubud, Bali",
+      "slug": "ubud-bali",
+      "country": "Indonesia",
+      "region": "Ubud",
+      "tagline": "Jungle gardens, temple mornings and restorative rituals.",
+      "description": "Jungle gardens and restorative rituals in the cultural heart of Bali.",
+      "longDescription": "Ubud is a green pause. Rice terraces fold into river valleys, temple bells mark the morning and the scent of frangipani follows every walk. The Voyager programme centres on breathwork, plant-forward dining and gentle exploration rather than a packed checklist.",
+      "heroImage": "/images/bali-ubud.jpg",
+      "gallery": [
+        "/images/bali-ubud.jpg",
+        "/images/resort-bali.jpg"
+      ],
+      "bestSeason": "May – September",
+      "fromPricePKR": 78000,
+      "coordinates": {
+        "lat": -8.5069,
+        "lng": 115.2625
+      },
+      "tags": [
+        "Jungle",
+        "Wellness",
+        "Culture",
+        "Vegetarian"
+      ],
+      "featured": false,
+      "published": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    }
+  ],
+  "Resort": [
+    {
+      "_id": "6b2bde8d26a4e145f9dd0eeb",
+      "name": "Casa Voyager Amalfi",
+      "slug": "casa-voyager-amalfi",
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "shortDescription": "A restored cliffside villa with a sea-facing spa and lemon terraces.",
+      "description": "Casa Voyager Amalfi is a 14-room restored villa above the coast road. Rooms open onto a shared lemon terrace, the spa is carved into the hillside and breakfast is a long, unfussy affair of fruit, bread and espresso. The house style is warm plaster, local ceramics and quiet corners for reading.",
+      "address": "Via Costiera 14, Amalfi, Italy",
+      "coordinates": {
+        "lat": 40.634,
+        "lng": 14.603
+      },
+      "images": [
+        "/images/resort-amalfi.jpg",
+        "/images/amalfi-coast.jpg",
+        "/images/spa-pool.jpg"
+      ],
+      "amenities": [
+        "Sea view",
+        "Spa",
+        "Pool",
+        "Breakfast",
+        "Wi-Fi",
+        "Air conditioning",
+        "Terrace"
+      ],
+      "pricePerNight": 34000,
+      "currency": "PKR",
+      "roomsAvailable": 12,
+      "maxGuests": 2,
+      "checkInTime": "14:00",
+      "checkOutTime": "11:00",
+      "featured": true,
+      "published": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0eec",
+      "name": "Hunza Serenity Lodge",
+      "slug": "hunza-serenity-lodge",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "shortDescription": "A stone-and-timber lodge with mountain views and a garden spa.",
+      "description": "Hunza Serenity Lodge sits above an apricot orchard with uninterrupted views of Rakaposhi. The lodge runs on slow hospitality: a shared breakfast table, a small garden spa, guided walks from the door and fires lit when the evening turns cool. It is the base for Voyager’s Pakistan Wellness Retreat.",
+      "address": "Duikar Road, Karimabad, Hunza, Pakistan",
+      "coordinates": {
+        "lat": 36.318,
+        "lng": 74.657
+      },
+      "images": [
+        "/images/resort-hunza.jpg",
+        "/images/hunza-valley.jpg",
+        "/images/guide-hunza.jpg"
+      ],
+      "amenities": [
+        "Mountain view",
+        "Spa",
+        "Breakfast",
+        "Fireplace",
+        "Wi-Fi",
+        "Guided hikes",
+        "Garden"
+      ],
+      "pricePerNight": 18500,
+      "currency": "PKR",
+      "roomsAvailable": 10,
+      "maxGuests": 2,
+      "checkInTime": "14:00",
+      "checkOutTime": "11:00",
+      "featured": true,
+      "published": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0eed",
+      "name": "Aegean Blue Retreat",
+      "slug": "aegean-blue-retreat",
+      "destination": "6b2bde8d26a4e145f9dd0ee5",
+      "shortDescription": "Whitewashed suites, a caldera pool and sunrise movement sessions.",
+      "description": "Aegean Blue Retreat is a small collection of whitewashed suites on the quieter side of the caldera. Breakfast is served on individual terraces, the pool opens early for sunrise movement and the spa uses sea salt, olive oil and local herbs. Evenings are deliberately unscheduled.",
+      "address": "Caldera Path, Santorini, Greece",
+      "coordinates": {
+        "lat": 36.395,
+        "lng": 25.463
+      },
+      "images": [
+        "/images/resort-greece.jpg",
+        "/images/greek-islands.jpg"
+      ],
+      "amenities": [
+        "Sea view",
+        "Pool",
+        "Spa",
+        "Breakfast",
+        "Wi-Fi",
+        "Sunrise yoga"
+      ],
+      "pricePerNight": 29000,
+      "currency": "PKR",
+      "roomsAvailable": 9,
+      "maxGuests": 2,
+      "checkInTime": "14:00",
+      "checkOutTime": "11:00",
+      "featured": true,
+      "published": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0eee",
+      "name": "Ubud Garden Sanctuary",
+      "slug": "ubud-garden-sanctuary",
+      "destination": "6b2bde8d26a4e145f9dd0ee6",
+      "shortDescription": "A garden hideaway for breathwork, plant-forward food and river walks.",
+      "description": "Ubud Garden Sanctuary is built around a mature garden and a spring-fed pool. Mornings begin with breathwork on the pavilion, meals are largely plant-forward and the surrounding rice-field paths are mapped for gentle, self-guided walks.",
+      "address": "Jalan Raya Sanggingan, Ubud, Bali",
+      "coordinates": {
+        "lat": -8.507,
+        "lng": 115.263
+      },
+      "images": [
+        "/images/resort-bali.jpg",
+        "/images/bali-ubud.jpg"
+      ],
+      "amenities": [
+        "Garden",
+        "Pool",
+        "Spa",
+        "Vegetarian menu",
+        "Wi-Fi",
+        "Yoga pavilion"
+      ],
+      "pricePerNight": 22000,
+      "currency": "PKR",
+      "roomsAvailable": 8,
+      "maxGuests": 2,
+      "checkInTime": "14:00",
+      "checkOutTime": "11:00",
+      "featured": false,
+      "published": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    }
+  ],
+  "SpaService": [
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ef4",
+      "name": "Deep Tissue Massage",
+      "slug": "deep-tissue-massage",
+      "category": "Spa",
+      "description": "Focused bodywork for walkers and hikers. Slow pressure, targeted work on the shoulders, hips and calves, and a warm arnica compress to finish.",
+      "shortDescription": "75 minutes of focused bodywork in Spa Wing B.",
+      "durationMinutes": 75,
+      "price": 6500,
+      "currency": "PKR",
+      "location": "Spa Wing B",
+      "image": "/images/spa-treatment.jpg",
+      "gallery": [
+        "/images/spa-treatment.jpg"
+      ],
+      "benefits": [
+        "Relieves deep tension",
+        "Supports recovery",
+        "Improves mobility"
+      ],
+      "includes": [
+        "Consultation",
+        "Arnica compress",
+        "Herbal tea"
+      ],
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "resort": "6b2bde8d26a4e145f9dd0eeb",
+      "slotTimes": [
+        "10:00",
+        "12:00",
+        "15:00",
+        "17:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 1,
+      "blackoutDates": [],
+      "featured": false,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ef3",
+      "name": "Aromatherapy Massage",
+      "slug": "aromatherapy-massage",
+      "category": "Spa",
+      "description": "A slow, full-body massage with a blend of rosemary, lavender and sweet orange oils. The treatment is designed to settle the nervous system after travel, with warmed towels and a quiet room overlooking the garden.",
+      "shortDescription": "60 minutes of coastal calm in Spa Wing A.",
+      "durationMinutes": 60,
+      "price": 4500,
+      "currency": "PKR",
+      "location": "Spa Wing A",
+      "image": "/images/aromatherapymassage.jpg",
+      "gallery": [
+        "/images/aromatherapymassage.jpg",
+        "/images/spa-treatment.jpg"
+      ],
+      "benefits": [
+        "Deep relaxation",
+        "Improved sleep",
+        "Muscle tension relief"
+      ],
+      "includes": [
+        "Consultation",
+        "Herbal tea",
+        "Rest room access"
+      ],
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "resort": "6b2bde8d26a4e145f9dd0eec",
+      "slotTimes": [
+        "09:00",
+        "11:00",
+        "14:00",
+        "16:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 2,
+      "blackoutDates": [],
+      "featured": true,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ef5",
+      "name": "Coastal Salt Glow Ritual",
+      "slug": "coastal-salt-glow-ritual",
+      "category": "Spa",
+      "description": "A sea-salt exfoliation followed by a warm oil massage and a quiet rest. The ritual uses locally harvested salt, lemon verbena and olive oil.",
+      "shortDescription": "50 minutes of sea-salt exfoliation and warm oil.",
+      "durationMinutes": 50,
+      "price": 5200,
+      "currency": "PKR",
+      "location": "Sea Room",
+      "image": "/images/spa-pool.jpg",
+      "gallery": [
+        "/images/spa-pool.jpg"
+      ],
+      "benefits": [
+        "Smoother skin",
+        "Circulation",
+        "A sunlit reset"
+      ],
+      "includes": [
+        "Sea-salt scrub",
+        "Warm oil massage",
+        "Rest room"
+      ],
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "resort": "6b2bde8d26a4e145f9dd0eeb",
+      "slotTimes": [
+        "09:00",
+        "11:30",
+        "14:30",
+        "17:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 2,
+      "blackoutDates": [],
+      "featured": true,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ef6",
+      "name": "Sunrise Yoga Session",
+      "slug": "sunrise-yoga-session",
+      "category": "Wellness",
+      "description": "A gentle vinyasa and breathing session on the Garden Terrace as the valley wakes. Mats, blankets and chai are provided. Suitable for complete beginners.",
+      "shortDescription": "45 minutes on the Garden Terrace at dawn.",
+      "durationMinutes": 45,
+      "price": 2200,
+      "currency": "PKR",
+      "location": "Garden Terrace",
+      "image": "/images/sunriseyogasession.jpg",
+      "gallery": [
+        "/images/sunriseyogasession.jpg"
+      ],
+      "benefits": [
+        "Mobility",
+        "Calm focus",
+        "Mountain air"
+      ],
+      "includes": [
+        "Mat and blanket",
+        "Chai",
+        "Guided breathing"
+      ],
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "resort": "6b2bde8d26a4e145f9dd0eec",
+      "slotTimes": [
+        "08:00",
+        "10:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 6,
+      "blackoutDates": [],
+      "featured": true,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ef7",
+      "name": "Meditation & Breathwork",
+      "slug": "meditation-breathwork",
+      "category": "Wellness",
+      "description": "A guided hour of slow breathing and seated meditation in the garden pavilion. No experience is needed; the session is designed to be gentle and practical.",
+      "shortDescription": "A quiet hour in the garden pavilion.",
+      "durationMinutes": 60,
+      "price": 2800,
+      "currency": "PKR",
+      "location": "Garden Pavilion",
+      "image": "/images/meditation.jpg",
+      "gallery": [
+        "/images/meditation.jpg"
+      ],
+      "benefits": [
+        "Reduced stress",
+        "Better focus",
+        "Restful sleep"
+      ],
+      "includes": [
+        "Guided session",
+        "Cushions",
+        "Herbal tea"
+      ],
+      "destination": "6b2bde8d26a4e145f9dd0ee6",
+      "resort": "6b2bde8d26a4e145f9dd0eee",
+      "slotTimes": [
+        "07:00",
+        "09:00",
+        "17:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 8,
+      "blackoutDates": [],
+      "featured": false,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0ef8",
+      "name": "Thermal Hammam Journey",
+      "slug": "thermal-hammam-journey",
+      "category": "Spa",
+      "description": "A traditional hammam sequence of heat, steam, black-soap cleanse and cool rinse, finished with a small glass of mint tea.",
+      "shortDescription": "90 minutes of heat, steam and cool rinse.",
+      "durationMinutes": 90,
+      "price": 7200,
+      "currency": "PKR",
+      "location": "Thermal Suite",
+      "image": "/images/hammam.jpg",
+      "gallery": [
+        "/images/hammam.jpg"
+      ],
+      "benefits": [
+        "Deep warmth",
+        "Skin cleanse",
+        "Full-body reset"
+      ],
+      "includes": [
+        "Hammam ritual",
+        "Black soap",
+        "Mint tea"
+      ],
+      "destination": "6b2bde8d26a4e145f9dd0ee5",
+      "resort": "6b2bde8d26a4e145f9dd0eed",
+      "slotTimes": [
+        "10:00",
+        "13:00",
+        "16:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 3,
+      "blackoutDates": [],
+      "featured": false,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    }
+  ],
+  "Activity": [
+    {
+      "_id": "6b2bde8d26a4e145f9dd0eff",
+      "name": "Wellness Dining Experience",
+      "slug": "wellness-dining-experience",
+      "category": "Dining",
+      "description": "A seasonal set dinner at the Terrace Restaurant: clear soups, orchard salads, slow-cooked lentils and a small apricot dessert. Vegetarian and halal menus are available when requested at booking.",
+      "shortDescription": "Dinner at the Terrace Restaurant overlooking the valley.",
+      "durationMinutes": 90,
+      "price": 3800,
+      "currency": "PKR",
+      "location": "Terrace Restaurant",
+      "image": "/images/dining.jpg",
+      "gallery": [
+        "/images/dining.jpg"
+      ],
+      "includes": [
+        "Three-course dinner",
+        "Herbal infusion",
+        "Terrace seating"
+      ],
+      "difficulty": "Not applicable",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "resort": "6b2bde8d26a4e145f9dd0eec",
+      "coordinates": {
+        "lat": 36.318,
+        "lng": 74.657
+      },
+      "slotTimes": [
+        "18:00",
+        "19:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 12,
+      "blackoutDates": [],
+      "featured": true,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f00",
+      "name": "Guided Nature Walk",
+      "slug": "guided-nature-walk",
+      "category": "Activity",
+      "description": "A two-hour walk along old irrigation channels and the lower Mountain Trail with a local guide. The pace is gentle, with plenty of stops for photographs, birds and questions.",
+      "shortDescription": "2 hours along the Mountain Trail with a local guide.",
+      "durationMinutes": 120,
+      "price": 1500,
+      "currency": "PKR",
+      "location": "Mountain Trail",
+      "image": "/images/hiking.jpg",
+      "gallery": [
+        "/images/hiking.jpg",
+        "/images/guide-hunza.jpg"
+      ],
+      "includes": [
+        "Local guide",
+        "Water refill",
+        "Walking poles on request"
+      ],
+      "difficulty": "Easy",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "resort": "6b2bde8d26a4e145f9dd0eec",
+      "coordinates": {
+        "lat": 36.306,
+        "lng": 74.641
+      },
+      "slotTimes": [
+        "08:00",
+        "10:00",
+        "14:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 8,
+      "blackoutDates": [],
+      "featured": true,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f01",
+      "name": "Cliffside Sunset Hike",
+      "slug": "cliffside-sunset-hike",
+      "category": "Activity",
+      "description": "A guided late-afternoon climb to a coastal viewpoint, timed for the last light. Expect stone steps, a steady ascent and a slow walk back with head torches.",
+      "shortDescription": "A guided climb to a coastal viewpoint at last light.",
+      "durationMinutes": 150,
+      "price": 2500,
+      "currency": "PKR",
+      "location": "Path of the Gods trailhead",
+      "image": "/images/sunset-hike.jpg",
+      "gallery": [
+        "/images/sunset-hike.jpg",
+        "/images/amalfi-coast.jpg"
+      ],
+      "includes": [
+        "Guide",
+        "Head torch",
+        "Water"
+      ],
+      "difficulty": "Moderate",
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "resort": "6b2bde8d26a4e145f9dd0eeb",
+      "coordinates": {
+        "lat": 40.628,
+        "lng": 14.589
+      },
+      "slotTimes": [
+        "16:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 10,
+      "blackoutDates": [],
+      "featured": true,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f02",
+      "name": "Kayak & Coastal Picnic",
+      "slug": "kayak-coastal-picnic",
+      "category": "Activity",
+      "description": "A relaxed paddle along a sheltered stretch of coast with a swim stop and a packed picnic of local bread, cheese, olives and fruit.",
+      "shortDescription": "A gentle paddle, a swim and a coastal picnic.",
+      "durationMinutes": 180,
+      "price": 4800,
+      "currency": "PKR",
+      "location": "Aegean shoreline",
+      "image": "/images/kayak.jpg",
+      "gallery": [
+        "/images/kayak.jpg",
+        "/images/greek-islands.jpg"
+      ],
+      "includes": [
+        "Kayak and buoyancy aid",
+        "Guide",
+        "Picnic"
+      ],
+      "difficulty": "Moderate",
+      "destination": "6b2bde8d26a4e145f9dd0ee5",
+      "resort": "6b2bde8d26a4e145f9dd0eed",
+      "coordinates": {
+        "lat": 36.39,
+        "lng": 25.46
+      },
+      "slotTimes": [
+        "09:00",
+        "14:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 6,
+      "blackoutDates": [],
+      "featured": false,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f03",
+      "name": "Farm-to-Table Cooking Class",
+      "slug": "farm-to-table-cooking-class",
+      "category": "Dining",
+      "description": "A hands-on morning in the kitchen garden and then at the stove: pasta by hand, a seasonal vegetable dish and a simple lemon dessert. Lunch is what you make.",
+      "shortDescription": "Cook a coastal lunch from the kitchen garden.",
+      "durationMinutes": 180,
+      "price": 5500,
+      "currency": "PKR",
+      "location": "Casa Voyager kitchen garden",
+      "image": "/images/cooking-class.jpg",
+      "gallery": [
+        "/images/cooking-class.jpg"
+      ],
+      "includes": [
+        "Market basket",
+        "Apron",
+        "Lunch with wine or juice"
+      ],
+      "difficulty": "Easy",
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "resort": "6b2bde8d26a4e145f9dd0eeb",
+      "coordinates": {
+        "lat": 40.634,
+        "lng": 14.603
+      },
+      "slotTimes": [
+        "10:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 8,
+      "blackoutDates": [],
+      "featured": false,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f04",
+      "name": "Sound Healing Evening",
+      "slug": "sound-healing-evening",
+      "category": "Wellness",
+      "description": "A lying-down sound session with singing bowls, gongs and gentle guided rest. Blankets and bolsters are provided; bring nothing but comfortable clothing.",
+      "shortDescription": "An hour of guided rest with singing bowls.",
+      "durationMinutes": 60,
+      "price": 3000,
+      "currency": "PKR",
+      "location": "Garden Pavilion",
+      "image": "/images/sound-healing.jpg",
+      "gallery": [
+        "/images/sound-healing.jpg"
+      ],
+      "includes": [
+        "Bolsters and blankets",
+        "Guided rest",
+        "Tea"
+      ],
+      "difficulty": "Not applicable",
+      "destination": "6b2bde8d26a4e145f9dd0ee6",
+      "resort": "6b2bde8d26a4e145f9dd0eee",
+      "coordinates": {
+        "lat": -8.507,
+        "lng": 115.263
+      },
+      "slotTimes": [
+        "18:00"
+      ],
+      "availableDays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "capacityPerSlot": 12,
+      "blackoutDates": [],
+      "featured": false,
+      "isActive": true,
+      "ratingAverage": 0,
+      "ratingCount": 0
+    }
+  ],
+  "Place": [
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f12",
+      "name": "Hunza Heritage Kitchen",
+      "slug": "",
+      "category": "restaurant",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "coordinates": {
+        "lat": 36.322,
+        "lng": 74.654
+      },
+      "address": "Karimabad Bazaar, Hunza",
+      "website": "",
+      "phone": "+92 300 0000002",
+      "cuisine": [
+        "Pakistani",
+        "Gilgiti"
+      ],
+      "dietary": [
+        "Halal",
+        "Vegetarian"
+      ],
+      "averageCost": 2200,
+      "priceLevel": 2,
+      "ratingValue": 4.5,
+      "ratingCount": 63,
+      "openingHours": "Mo-Su 12:00-22:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "12:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "12:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "12:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "12:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "12:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "12:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "12:00",
+          "closes": "22:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/cooking-class.jpg",
+      "description": "A demonstration restaurant record. Family recipes, seasonal vegetables and a short menu that changes with the market.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f13",
+      "name": "Eagle’s Nest Viewpoint",
+      "slug": "",
+      "category": "hiking",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "coordinates": {
+        "lat": 36.285,
+        "lng": 74.635
+      },
+      "address": "Duikar, Hunza",
+      "website": "",
+      "phone": "",
+      "cuisine": [],
+      "dietary": [],
+      "averageCost": 0,
+      "priceLevel": null,
+      "ratingValue": 4.8,
+      "ratingCount": 112,
+      "openingHours": "Mo-Su 05:00-21:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "05:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "05:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "05:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "05:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "05:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "05:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "05:00",
+          "closes": "21:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/sunset-hike.jpg",
+      "description": "A demonstration viewpoint record. The classic sunrise and sunset viewpoint above Karimabad; arrive early for the best light.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f11",
+      "name": "Duiker Viewpoint Café",
+      "slug": "",
+      "category": "cafe",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "coordinates": {
+        "lat": 36.303,
+        "lng": 74.639
+      },
+      "address": "Duikar Road, Karimabad, Hunza",
+      "website": "https://example.com/duiker-cafe",
+      "phone": "+92 300 0000001",
+      "cuisine": [
+        "Cafe",
+        "Pakistani"
+      ],
+      "dietary": [
+        "Halal",
+        "Vegetarian"
+      ],
+      "averageCost": 1200,
+      "priceLevel": 1,
+      "ratingValue": 4.7,
+      "ratingCount": 84,
+      "openingHours": "Mo-Su 08:00-20:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "08:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "08:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "08:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "08:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "08:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "08:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "08:00",
+          "closes": "20:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/dining.jpg",
+      "description": "A demonstration café record used by the Voyager project. The view is the point: apricot orchards, the valley floor and a slow pot of chai.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f14",
+      "name": "Karimabad Central Park",
+      "slug": "",
+      "category": "park",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "coordinates": {
+        "lat": 36.327,
+        "lng": 74.66
+      },
+      "address": "Karimabad, Hunza",
+      "website": "",
+      "phone": "",
+      "cuisine": [],
+      "dietary": [],
+      "averageCost": 0,
+      "priceLevel": null,
+      "ratingValue": 4.3,
+      "ratingCount": 39,
+      "openingHours": "Mo-Su 07:00-20:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "07:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "07:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "07:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "07:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "07:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "07:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "07:00",
+          "closes": "20:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/hunza-valley.jpg",
+      "description": "A demonstration park record. Shaded paths and benches in the centre of Karimabad, useful for a quiet hour between activities.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f15",
+      "name": "Altit Fort",
+      "slug": "",
+      "category": "attraction",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "coordinates": {
+        "lat": 36.318,
+        "lng": 74.676
+      },
+      "address": "Altit, Hunza",
+      "website": "",
+      "phone": "",
+      "cuisine": [],
+      "dietary": [],
+      "averageCost": 800,
+      "priceLevel": null,
+      "ratingValue": 4.7,
+      "ratingCount": 146,
+      "openingHours": "Mo-Su 09:00-17:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "09:00",
+          "closes": "17:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "09:00",
+          "closes": "17:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "09:00",
+          "closes": "17:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "09:00",
+          "closes": "17:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "09:00",
+          "closes": "17:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "09:00",
+          "closes": "17:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "09:00",
+          "closes": "17:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/guide-hunza.jpg",
+      "description": "A demonstration attraction record. A restored fort above the river with a small museum and garden. Entry price is sample data.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f16",
+      "name": "Cliffside Trattoria",
+      "slug": "",
+      "category": "restaurant",
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "coordinates": {
+        "lat": 40.628,
+        "lng": 14.598
+      },
+      "address": "Via Marina, Amalfi",
+      "website": "https://example.com/cliffside-trattoria",
+      "phone": "",
+      "cuisine": [
+        "Italian",
+        "Seafood"
+      ],
+      "dietary": [
+        "Vegetarian"
+      ],
+      "averageCost": 4500,
+      "priceLevel": 3,
+      "ratingValue": 4.6,
+      "ratingCount": 97,
+      "openingHours": "Tu-Su 12:30-22:30",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "12:30",
+          "closes": "22:30",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "12:30",
+          "closes": "22:30",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "12:30",
+          "closes": "22:30",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "12:30",
+          "closes": "22:30",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "12:30",
+          "closes": "22:30",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "12:30",
+          "closes": "22:30",
+          "closed": false
+        }
+      ],
+      "image": "/images/dining.jpg",
+      "description": "A demonstration restaurant record. A short coastal menu, a shaded terrace and a lemon granita worth the walk.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f17",
+      "name": "Marina Paper Coffee",
+      "slug": "",
+      "category": "cafe",
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "coordinates": {
+        "lat": 40.632,
+        "lng": 14.612
+      },
+      "address": "Harbour Steps, Amalfi",
+      "website": "",
+      "phone": "",
+      "cuisine": [
+        "Cafe",
+        "Italian"
+      ],
+      "dietary": [
+        "Vegetarian",
+        "Vegan"
+      ],
+      "averageCost": 1500,
+      "priceLevel": 2,
+      "ratingValue": 4.4,
+      "ratingCount": 51,
+      "openingHours": "Mo-Su 07:00-18:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "07:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "07:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "07:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "07:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "07:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "07:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "07:00",
+          "closes": "18:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/guide-amalfi.jpg",
+      "description": "A demonstration café record. Espresso, paperbacks and a harbour-facing window; a good place to wait out a passing shower.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f18",
+      "name": "Path of the Gods Trailhead",
+      "slug": "",
+      "category": "hiking",
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "coordinates": {
+        "lat": 40.628,
+        "lng": 14.589
+      },
+      "address": "Bomerano, Agerola",
+      "website": "",
+      "phone": "",
+      "cuisine": [],
+      "dietary": [],
+      "averageCost": 0,
+      "priceLevel": null,
+      "ratingValue": 4.9,
+      "ratingCount": 204,
+      "openingHours": "Mo-Su 06:00-19:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "06:00",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "06:00",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "06:00",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "06:00",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "06:00",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "06:00",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "06:00",
+          "closes": "19:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/sunset-hike.jpg",
+      "description": "A demonstration hiking record. The classic high coastal path; start early, carry water and do not attempt it in heat.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f19",
+      "name": "Villa Rufolo Gardens",
+      "slug": "",
+      "category": "attraction",
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "coordinates": {
+        "lat": 40.648,
+        "lng": 14.611
+      },
+      "address": "Piazza Duomo, Ravello",
+      "website": "",
+      "phone": "",
+      "cuisine": [],
+      "dietary": [],
+      "averageCost": 1000,
+      "priceLevel": null,
+      "ratingValue": 4.8,
+      "ratingCount": 173,
+      "openingHours": "Mo-Su 09:00-18:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "09:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "09:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "09:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "09:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "09:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "09:00",
+          "closes": "18:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "09:00",
+          "closes": "18:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/amalfi-coast.jpg",
+      "description": "A demonstration attraction record. Terraced gardens above Ravello with a famous view and a small concert programme in summer.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f1a",
+      "name": "Aegean Terrace Taverna",
+      "slug": "",
+      "category": "restaurant",
+      "destination": "6b2bde8d26a4e145f9dd0ee5",
+      "coordinates": {
+        "lat": 36.394,
+        "lng": 25.462
+      },
+      "address": "Caldera Path, Santorini",
+      "website": "",
+      "phone": "",
+      "cuisine": [
+        "Greek",
+        "Mediterranean"
+      ],
+      "dietary": [
+        "Vegetarian",
+        "Vegan"
+      ],
+      "averageCost": 3800,
+      "priceLevel": 3,
+      "ratingValue": 4.7,
+      "ratingCount": 88,
+      "openingHours": "Mo-Su 12:00-23:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "12:00",
+          "closes": "23:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "12:00",
+          "closes": "23:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "12:00",
+          "closes": "23:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "12:00",
+          "closes": "23:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "12:00",
+          "closes": "23:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "12:00",
+          "closes": "23:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "12:00",
+          "closes": "23:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/guide-greece.jpg",
+      "description": "A demonstration taverna record. Grilled vegetables, village salad, a carafe of white wine and a long view over the caldera.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f1b",
+      "name": "Caldera Sunset Café",
+      "slug": "",
+      "category": "cafe",
+      "destination": "6b2bde8d26a4e145f9dd0ee5",
+      "coordinates": {
+        "lat": 36.392,
+        "lng": 25.455
+      },
+      "address": "Oia, Santorini",
+      "website": "",
+      "phone": "",
+      "cuisine": [
+        "Cafe",
+        "Greek"
+      ],
+      "dietary": [
+        "Vegetarian"
+      ],
+      "averageCost": 1800,
+      "priceLevel": 2,
+      "ratingValue": 4.6,
+      "ratingCount": 74,
+      "openingHours": "Mo-Su 08:00-21:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "08:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "08:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "08:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "08:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "08:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "08:00",
+          "closes": "21:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "08:00",
+          "closes": "21:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/greek-islands.jpg",
+      "description": "A demonstration café record. Come early for a seat; stay for the light and a slice of orange cake.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f1c",
+      "name": "Santorini Coastal Path",
+      "slug": "",
+      "category": "hiking",
+      "destination": "6b2bde8d26a4e145f9dd0ee5",
+      "coordinates": {
+        "lat": 36.45,
+        "lng": 25.43
+      },
+      "address": "Fira to Oia, Santorini",
+      "website": "",
+      "phone": "",
+      "cuisine": [],
+      "dietary": [],
+      "averageCost": 0,
+      "priceLevel": null,
+      "ratingValue": 4.9,
+      "ratingCount": 162,
+      "openingHours": "Mo-Su 05:00-20:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "05:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "05:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "05:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "05:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "05:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "05:00",
+          "closes": "20:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "05:00",
+          "closes": "20:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/guide-greece.jpg",
+      "description": "A demonstration hiking record. The cliff path between Fira and Oia; start early and carry more water than you think.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f1d",
+      "name": "Ubud Garden Table",
+      "slug": "",
+      "category": "restaurant",
+      "destination": "6b2bde8d26a4e145f9dd0ee6",
+      "coordinates": {
+        "lat": -8.507,
+        "lng": 115.262
+      },
+      "address": "Jalan Raya Sanggingan, Ubud",
+      "website": "",
+      "phone": "",
+      "cuisine": [
+        "Indonesian",
+        "Plant-based"
+      ],
+      "dietary": [
+        "Vegan",
+        "Vegetarian",
+        "Halal"
+      ],
+      "averageCost": 2800,
+      "priceLevel": 2,
+      "ratingValue": 4.8,
+      "ratingCount": 119,
+      "openingHours": "Mo-Su 11:00-22:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "11:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "11:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "11:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "11:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "11:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "11:00",
+          "closes": "22:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "11:00",
+          "closes": "22:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/cooking-class.jpg",
+      "description": "A demonstration restaurant record. A plant-forward menu built around the garden, with tempeh, greens and coconut.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f1e",
+      "name": "Campuhan Ridge Walk",
+      "slug": "",
+      "category": "hiking",
+      "destination": "6b2bde8d26a4e145f9dd0ee6",
+      "coordinates": {
+        "lat": -8.506,
+        "lng": 115.256
+      },
+      "address": "Campuhan, Ubud",
+      "website": "",
+      "phone": "",
+      "cuisine": [],
+      "dietary": [],
+      "averageCost": 0,
+      "priceLevel": null,
+      "ratingValue": 4.7,
+      "ratingCount": 198,
+      "openingHours": "Mo-Su 05:30-19:00",
+      "openingHoursSpecification": [
+        {
+          "dayOfWeek": 0,
+          "opens": "05:30",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 1,
+          "opens": "05:30",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 2,
+          "opens": "05:30",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 3,
+          "opens": "05:30",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 4,
+          "opens": "05:30",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 5,
+          "opens": "05:30",
+          "closes": "19:00",
+          "closed": false
+        },
+        {
+          "dayOfWeek": 6,
+          "opens": "05:30",
+          "closes": "19:00",
+          "closed": false
+        }
+      ],
+      "image": "/images/bali-ubud.jpg",
+      "description": "A demonstration hiking record. A gentle ridge walk through grass and palms; best before 8am or after 4pm.",
+      "source": "demo",
+      "externalId": "",
+      "isDemo": true
+    }
+  ],
+  "Guide": [
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f0c",
+      "title": "Hunza in October: A Packing Journal",
+      "slug": "hunza-october-packing-journal",
+      "excerpt": "Layers, a refillable bottle and one good jumper. What actually earns its place in a week in the mountains.",
+      "content": "Hunza in October is a lesson in light. The poplars turn gold, the apricot leaves fall early and the first snow sits high on Rakaposhi without yet reaching the valley floor. Mornings are cold; afternoons can be warm enough for a T-shirt in the sun.\n\nPack three thin layers rather than one thick coat. A merino base, a fleece or light down jacket and a windproof shell will cover almost every hour of the day. Add a scarf for the shaded garden terrace and a hat for the walk back after sunset.\n\nBring a refillable bottle. The lodge filters water and the walks are longer than they look on the map. Shoes should be broken in; the old irrigation channels are flat but the stone underfoot is polished by centuries of use.\n\nLeave space for apricot kernels, dried mulberries and a small jar of walnut oil. You will not regret it.",
+      "coverImage": "/images/guide-hunza.jpg",
+      "destination": "6b2bde8d26a4e145f9dd0ee4",
+      "author": "Amina Nauman",
+      "tags": [
+        "Hunza",
+        "Packing",
+        "Mountains"
+      ],
+      "readMinutes": 5,
+      "published": true,
+      "publishedAt": "2026-12-05T10:00:00.000Z"
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f0b",
+      "title": "A Slow Morning on the Amalfi Coast",
+      "slug": "slow-morning-amalfi-coast",
+      "excerpt": "The coast is best before the buses arrive. A journal of lemon terraces, a quiet swim and the long walk back for lunch.",
+      "content": "The first ferry has not yet rounded the headland when the coast feels like a private garden. Start with the path above the village, where the air still holds the night and the lemon terraces are in shade.\n\nWear shoes with grip. The steps are old, uneven and occasionally interrupted by a cat who has decided this is the best place in the world to sleep. The route is not a race; stop where the view opens and let the morning do its work.\n\nBy ten, the harbour is busy. That is the moment to turn inland for a second coffee, a slice of lemon cake and a long read under the pergola. Save the sea for late afternoon, when the light turns the cliffs the colour of apricot skin.\n\nVoyager’s note: pair this walk with the Coastal Salt Glow Ritual the following morning, and leave the rest of the day unscheduled.",
+      "coverImage": "/images/guide-amalfi.jpg",
+      "destination": "6b2bde8d26a4e145f9dd0ee3",
+      "author": "Rabia Ashfaq",
+      "tags": [
+        "Amalfi",
+        "Slow travel",
+        "Walking"
+      ],
+      "readMinutes": 4,
+      "published": true,
+      "publishedAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "_id": "6b2bde8d26a4e145f9dd0f0d",
+      "title": "Eating Well in the Cyclades",
+      "slug": "eating-well-cyclades",
+      "excerpt": "How to find the small tavernas, order the things that are actually local and leave room for the afternoon swim.",
+      "content": "The best meals in the Cyclades are rarely the most photographed. Look for a short menu, a handwritten board and tables that are half full at three in the afternoon. A good taverna will tell you what came in that morning rather than recite a list of forty dishes.\n\nStart with whatever is pickled or grilled simply: octopus, small fish, a plate of wild greens. Ask for the local cheese and whatever beans are on the stove. If there is a village wine by the carafe, order it.\n\nDietary notes: Greek kitchens are generally generous with olive oil and vegetables, but fish stock and meat broth can appear in unexpected places. Say what you need clearly and early. Most places will adapt a dish rather than let you go hungry.\n\nFinish with fruit and a coffee, then walk somewhere with a view. The island will do the rest.",
+      "coverImage": "/images/guide-greece.jpg",
+      "destination": "6b2bde8d26a4e145f9dd0ee5",
+      "author": "Mahnoor Amjad",
+      "tags": [
+        "Greece",
+        "Dining",
+        "Vegetarian"
+      ],
+      "readMinutes": 4,
+      "published": true,
+      "publishedAt": "2026-12-15T08:00:00.000Z"
+    }
+  ]
+}
