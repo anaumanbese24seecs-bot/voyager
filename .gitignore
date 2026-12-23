@@ -41,3 +41,6 @@ desktop.ini
 *.tmp
 *.temp
 .cache/
+
+#mongodb files
+.mongodb-data/
