@@ -13,6 +13,16 @@ before(async () => {
 });
 after(stop);
 
+test('opening the API address leads to the website', async () => {
+  const { default: app } = await import('../src/app.js');
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/`, { redirect: 'manual' });
+  assert.deepEqual([response.status, response.headers.get('location')], [302, 'https://voyager.test']);
+  server.close();
+  server.closeAllConnections();
+});
+
 test('registration hashes the password and never returns it', async () => {
   const { email, result, id } = await signUp({ role: 'admin' });
   assert.equal(result.status, 201);
@@ -35,6 +45,17 @@ test('weak passwords are refused', async () => {
   for (const password of ['Short1A', 'alllowercase1', 'ALLUPPERCASE1', 'NoNumbersHere', `Aa1${'x'.repeat(70)}`]) {
     assert.equal((await signUp({ password })).result.status, 422, password);
   }
+});
+
+test('sign-up refuses invalid names, emails and phone numbers, naming the field', async () => {
+  const bad = [['name', ''], ['name', '12345'], ['name', '<b>Sara</b>'], ['email', 'not-an-email'], ['phone', 'abc'], ['phone', '123'], ['phone', '1'.repeat(16)]];
+  for (const [field, value] of bad) {
+    const { result } = await signUp({ [field]: value });
+    assert.equal(result.status, 422, `${field}: ${value}`);
+    assert.ok(result.errors.every((error) => error.field === field), `${field}: ${value}`);
+  }
+  for (const name of ["Zoë O'Neil-Khan", 'سارہ احمد']) assert.equal((await signUp({ name })).result.status, 201, name);
+  assert.equal((await signUp({ phone: '' })).result.status, 201, 'phone stays optional in the API');
 });
 
 test('wrong password and unknown account get the same answer', async () => {

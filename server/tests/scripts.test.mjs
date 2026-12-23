@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
+import { rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
@@ -67,6 +70,34 @@ test('marking existing users as verified changes nothing else', async () => {
   const { emailVerified, updatedAt, ...rest } = await users.findOne({ _id: old._id });
   assert.equal(emailVerified, true);
   assert.deepEqual(rest, old);
+});
+
+test('admin seed: dry run writes nothing, then adds working admins once', async () => {
+  const users = mongoose.connection.db.collection('users');
+  const file = join(tmpdir(), `${name}-admins.json`);
+  await writeFile(file, JSON.stringify([
+    { name: 'Test Admin', email: 'one@admins.voyager.example', password: 'AdminTravel2026' },
+    { name: 'Changed Name', email: 'existing@voyager-mail.dev', password: 'AdminTravel2026' },
+  ]));
+  try {
+    const seed = (args) => run('src/seed/seedAdmins.js', args, { ADMIN_ACCOUNTS_FILE: file });
+    await users.insertOne({ name: 'Existing Person', email: 'existing@voyager-mail.dev', role: 'user', passwordHash: 'keep' });
+    const existing = await users.findOne({ email: 'existing@voyager-mail.dev' });
+    const total = await users.countDocuments();
+    assert.equal((await seed([])).code, 0);
+    assert.equal(await users.countDocuments(), total);
+    const written = await seed([`--confirm=${name}`]);
+    assert.equal(written.code, 0, written.output);
+    assert.doesNotMatch(written.output, /AdminTravel2026/);
+    assert.equal((await seed([`--confirm=${name}`])).code, 0);
+    assert.equal(await users.countDocuments(), total + 1);
+    const admin = await users.findOne({ email: 'one@admins.voyager.example' });
+    assert.deepEqual([admin.role, admin.emailVerified], ['admin', true]);
+    assert.ok(await bcrypt.compare('AdminTravel2026', admin.passwordHash));
+    assert.deepEqual(await users.findOne({ email: 'existing@voyager-mail.dev' }), existing);
+  } finally {
+    await rm(file, { force: true });
+  }
 });
 
 test('the wiping seed refuses any database that is not local', async () => {

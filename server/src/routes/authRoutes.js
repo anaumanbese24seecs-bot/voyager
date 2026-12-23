@@ -52,14 +52,37 @@ const newPasswordRule = (field) =>
     .custom((value) => Buffer.byteLength(String(value)) <= 72)
     .withMessage('Password must be 72 characters or fewer.');
 
+// The website checks the same rules in client/src/utils/signup.js.
+const nameRule = () =>
+  body('name')
+    .isString()
+    .trim()
+    .isLength({ min: 2, max: 80 })
+    .withMessage('Enter your full name.')
+    .bail()
+    .custom((value) => (String(value).match(/\p{L}/gu) || []).length >= 2)
+    .withMessage('Enter your full name, using at least 2 letters.')
+    .bail()
+    .custom((value) => /^[\p{L}\p{M}\d .'\u2019-]+$/u.test(String(value)))
+    .withMessage('Use only letters, numbers, spaces, hyphens, dots and apostrophes.');
+const phoneRule = () =>
+  body('phone')
+    .optional({ values: 'falsy' })
+    .isString()
+    .trim()
+    .isLength({ max: 40 })
+    .withMessage('Use 40 characters or fewer.')
+    .custom((value) => /^\+?[\d\s().-]+$/.test(value) && /^\d{7,15}$/.test(String(value).replace(/\D/g, '')))
+    .withMessage('Enter a phone number with 7 to 15 digits.');
+
 router.post(
   '/register',
   authLimiter,
   [
-    body('name').trim().isLength({ min: 2, max: 80 }).withMessage('Enter your full name.'),
-    body('email').isEmail().withMessage('Enter a valid email address.').normalizeEmail(),
+    nameRule(),
+    emailRule(),
     newPasswordRule('password'),
-    body('phone').optional().isLength({ max: 40 }),
+    phoneRule(),
   ],
   validate,
   register

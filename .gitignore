@@ -13,6 +13,7 @@ build/
 .env.*.local
 server/.env
 client/.env
+server/admin-accounts.local.json
 !server/.env.example
 !client/.env.example
 

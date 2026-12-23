@@ -3334,3 +3334,26 @@
   font-size: 0.8rem;
   line-height: 1.45;
 }
+
+/* Sign-up and sign-in: one alert box per field */
+.vx-field-alert {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid rgba(217, 75, 63, 0.45);
+  border-left: 3px solid var(--vx-tomato);
+  border-radius: 6px;
+  background: rgba(217, 75, 63, 0.08);
+  color: #8f2b22;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.vx-field input[aria-invalid='true'] {
+  border-color: var(--vx-tomato);
+}
+
+.vx-field .vx-check input {
+  flex: none;
+  width: 1.05rem;
+  min-height: 0;
+  padding: 0;
+}

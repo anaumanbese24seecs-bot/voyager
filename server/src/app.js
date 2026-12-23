@@ -40,6 +40,9 @@ app.use(
   })
 );
 
+// The API has no pages of its own, so people who open its address are sent to the website.
+app.get('/', (req, res) => res.redirect(302, env.clientUrl));
+
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'Voyager API is running.', data: { uptime: process.uptime() } });
 });

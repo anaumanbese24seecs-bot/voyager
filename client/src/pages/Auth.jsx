@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getApiError } from '../api/client';
-import { FieldError } from '../components/UI';
-import { PASSWORD_HINT, passwordProblem } from '../utils/password';
+import { PASSWORD_HINT } from '../utils/password';
+import { emailProblem, SIGNUP_FIELDS, signupProblem } from '../utils/signup';
 import AuthLayout from '../components/voyages/AuthLayout';
 
 // Development builds only; production builds leave these accounts out completely.
@@ -31,43 +31,73 @@ const contextMessage = (from, intent, mode) => {
     : 'Create a free account to save destinations and build your own itineraries.';
 };
 
+function FieldAlert({ name, children }) {
+  return children ? (
+    <div className="vx-field-alert" id={`vx-${name}-error`} role="alert">
+      {children}
+    </div>
+  ) : null;
+}
+
 export default function Auth({ mode = 'login' }) {
   const { login, register } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '' });
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', confirmPassword: '', accept: false });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [accept, setAccept] = useState(false);
+  const formRef = useRef(null);
 
   const from = resolveFrom(location.state);
   const intent = location.state?.intent;
   const isLogin = mode === 'login';
 
   const update = (event) => {
-    const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
-    if (errors[name]) setErrors((current) => ({ ...current, [name]: '' }));
+    const { name, type, checked, value } = event.target;
+    const next = { ...form, [name]: type === 'checkbox' ? checked : value };
+    setForm(next);
+    setErrors((current) => {
+      const updated = { ...current };
+      // An alert stays until the value is fixed. Changing the password also rechecks its confirmation.
+      const recheck = name === 'password' ? ['password', 'confirmPassword'] : [name];
+      recheck.filter((field) => current[field]).forEach((field) => {
+        updated[field] = isLogin ? '' : signupProblem(field, next);
+      });
+      return updated;
+    });
     if (serverError) setServerError('');
   };
 
-  const validate = () => {
-    const next = {};
-    if (!isLogin) {
-      if (form.name.trim().length < 2) next.name = 'Enter your full name.';
-      if (!form.phone.trim()) next.phone = 'Add a phone or WhatsApp number.';
-      if (form.password !== form.confirmPassword) next.confirmPassword = 'Passwords do not match.';
-      if (!accept) next.accept = 'Please accept the privacy note to continue.';
-    }
-    if (!form.email.trim()) next.email = 'Email address is required.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.email = 'Enter a valid email address.';
-    if (!form.password) next.password = 'Password is required.';
-    else if (!isLogin && passwordProblem(form.password)) next.password = passwordProblem(form.password);
-    return next;
+  // Check a sign-up field when the visitor leaves it, but not one they only tabbed past.
+  const check = (event) => {
+    const { name } = event.target;
+    if (isLogin || !form[name]) return;
+    setErrors((current) => ({ ...current, [name]: signupProblem(name, form) }));
   };
+
+  const validate = () => {
+    const problems = isLogin
+      ? [['email', emailProblem(form.email)], ['password', form.password ? '' : 'Password is required.']]
+      : SIGNUP_FIELDS.map((field) => [field, signupProblem(field, form)]);
+    return Object.fromEntries(problems.filter(([, problem]) => problem));
+  };
+
+  const focusFirst = (problems) => {
+    const first = SIGNUP_FIELDS.find((field) => problems[field]);
+    if (first) formRef.current?.elements[first]?.focus();
+  };
+
+  const fieldProps = (name) => ({
+    id: `vx-${name}`,
+    name,
+    onChange: update,
+    onBlur: check,
+    'aria-invalid': Boolean(errors[name]),
+    'aria-describedby': errors[name] ? `vx-${name}-error` : undefined,
+  });
 
   const returnToIntendedPage = (user) => {
     const fallback = user.role === 'admin' && !from ? '/admin' : '/my-voyages';
@@ -78,16 +108,24 @@ export default function Auth({ mode = 'login' }) {
     event.preventDefault();
     const validationErrors = validate();
     setErrors(validationErrors);
-    if (Object.keys(validationErrors).length) return;
+    if (Object.keys(validationErrors).length) {
+      focusFirst(validationErrors);
+      return;
+    }
     setSubmitting(true);
     setServerError('');
     try {
       if (isLogin) {
-        const user = await login(form.email, form.password);
+        const user = await login(form.email.trim(), form.password);
         showToast(`Welcome back, ${user.name.split(' ')[0]}.`);
         returnToIntendedPage(user);
       } else {
-        const user = await register({ name: form.name, email: form.email, phone: form.phone, password: form.password });
+        const user = await register({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          password: form.password,
+        });
         showToast('Your Voyager journal is ready.');
         returnToIntendedPage(user);
       }
@@ -95,6 +133,7 @@ export default function Auth({ mode = 'login' }) {
       const parsed = getApiError(error);
       setServerError(parsed.message);
       setErrors(parsed.fieldErrors);
+      focusFirst(parsed.fieldErrors);
     } finally {
       setSubmitting(false);
     }
@@ -106,6 +145,8 @@ export default function Auth({ mode = 'login' }) {
     setErrors({});
   };
 
+  const problemCount = isLogin ? 0 : SIGNUP_FIELDS.filter((field) => errors[field]).length;
+
   return (
     <AuthLayout
       eyebrow={isLogin ? 'Sign in' : 'Create account'}
@@ -114,39 +155,48 @@ export default function Auth({ mode = 'login' }) {
       image={isLogin ? '/images/amalfi-coast.jpg' : '/images/hunza-valley.jpg'}
       postcardSlug={isLogin ? 'amalfi-coast' : 'hunza'}
     >
-      <form onSubmit={submit} className="vx-form" noValidate>
+      <form ref={formRef} onSubmit={submit} className="vx-form" noValidate>
         {!isLogin && (
-          <label className="vx-field">
-            <span>Full name</span>
-            <input name="name" value={form.name} onChange={update} placeholder="Sara Ahmed" autoComplete="name" />
-            <FieldError>{errors.name}</FieldError>
-          </label>
+          <div className="vx-field">
+            <span>
+              <label htmlFor="vx-name">Full name</label>
+            </span>
+            <input
+              {...fieldProps('name')}
+              value={form.name}
+              placeholder="Sara Ahmed"
+              autoComplete="name"
+            />
+            <FieldAlert name="name">{errors.name}</FieldAlert>
+          </div>
         )}
-        <label className="vx-field">
-          <span>Email address</span>
+        <div className="vx-field">
+          <span>
+            <label htmlFor="vx-email">Email address</label>
+          </span>
           <input
-            name="email"
+            {...fieldProps('email')}
             type="email"
             value={form.email}
-            onChange={update}
             placeholder="you@example.com"
             autoComplete="email"
           />
-          <FieldError>{errors.email}</FieldError>
-        </label>
+          <FieldAlert name="email">{errors.email}</FieldAlert>
+        </div>
         {!isLogin && (
-          <label className="vx-field">
-            <span>Phone / WhatsApp</span>
+          <div className="vx-field">
+            <span>
+              <label htmlFor="vx-phone">Phone / WhatsApp</label>
+            </span>
             <input
-              name="phone"
+              {...fieldProps('phone')}
               type="tel"
               value={form.phone}
-              onChange={update}
               placeholder="+92 300 0000000"
               autoComplete="tel"
             />
-            <FieldError>{errors.phone}</FieldError>
-          </label>
+            <FieldAlert name="phone">{errors.phone}</FieldAlert>
+          </div>
         )}
         <div className="vx-field">
           <span className="vx-field-row">
@@ -159,11 +209,9 @@ export default function Auth({ mode = 'login' }) {
           </span>
           <div className="vx-password">
             <input
-              id="vx-password"
-              name="password"
+              {...fieldProps('password')}
               type={showPassword ? 'text' : 'password'}
               value={form.password}
-              onChange={update}
               placeholder={isLogin ? 'Your password' : 'At least 10 characters'}
               autoComplete={isLogin ? 'current-password' : 'new-password'}
             />
@@ -175,29 +223,37 @@ export default function Auth({ mode = 'login' }) {
               {showPassword ? 'Hide' : 'Show'}
             </button>
           </div>
-          <FieldError>{errors.password}</FieldError>
+          <FieldAlert name="password">{errors.password}</FieldAlert>
           {!isLogin && !errors.password && <small className="vx-field-hint">{PASSWORD_HINT}</small>}
         </div>
         {!isLogin && (
           <>
-            <label className="vx-field">
-              <span>Confirm password</span>
+            <div className="vx-field">
+              <span>
+                <label htmlFor="vx-confirmPassword">Confirm password</label>
+              </span>
               <input
-                name="confirmPassword"
+                {...fieldProps('confirmPassword')}
                 type={showPassword ? 'text' : 'password'}
                 value={form.confirmPassword}
-                onChange={update}
                 placeholder="Repeat your password"
                 autoComplete="new-password"
               />
-              <FieldError>{errors.confirmPassword}</FieldError>
-            </label>
-            <label className="vx-check">
-              <input type="checkbox" checked={accept} onChange={(event) => setAccept(event.target.checked)} />
-              <span>I understand Voyager stores my trips and travel preferences in my account.</span>
-            </label>
-            <FieldError>{errors.accept}</FieldError>
+              <FieldAlert name="confirmPassword">{errors.confirmPassword}</FieldAlert>
+            </div>
+            <div className="vx-field">
+              <label className="vx-check">
+                <input {...fieldProps('accept')} type="checkbox" checked={form.accept} />
+                <span>I understand Voyager stores my trips and travel preferences in my account.</span>
+              </label>
+              <FieldAlert name="accept">{errors.accept}</FieldAlert>
+            </div>
           </>
+        )}
+        {problemCount > 0 && !serverError && (
+          <div className="vx-form-error" role="alert">
+            {problemCount === 1 ? 'Please fix the highlighted field.' : `Please fix the ${problemCount} highlighted fields.`}
+          </div>
         )}
         {serverError && (
           <div className="vx-form-error" role="alert">
