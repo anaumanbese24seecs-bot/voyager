@@ -402,7 +402,7 @@ export default function Profile() {
                     checked={profile.alertBrowserPush}
                     onChange={update}
                   />
-                  <span>Browser push (enable the device in the notification centre)</span>
+                  <span>Browser push (on devices where it is already on)</span>
                 </label>
               </div>
               <div className="v-notice v-notice-info">

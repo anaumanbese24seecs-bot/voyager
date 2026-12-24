@@ -23,100 +23,12 @@ const CHANNEL_LABELS = {
   browserPush: 'Browser push',
 };
 
-const VAPID_PUBLIC_KEY = null;
-
-const urlBase64ToUint8Array = (base64String) => {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const output = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; i += 1) output[i] = rawData.charCodeAt(i);
-  return output;
-};
-
 export default function Notifications() {
   const { data, loading, error, refetch } = useApi('/notifications?limit=60');
   const { showToast } = useToast();
   const [syncing, setSyncing] = useState(true);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [busyId, setBusyId] = useState(null);
-  const [pushBusy, setPushBusy] = useState(false);
-  const [pushState, setPushState] = useState({ supported: false, enabled: false, permission: 'default' });
-  const [capabilities, setCapabilities] = useState(null);
-
-  useEffect(() => {
-    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-    setPushState((current) => ({
-      ...current,
-      supported,
-      permission: supported ? Notification.permission : 'unsupported',
-    }));
-    api
-      .get('/notifications/capabilities')
-      .then(({ data: response }) => setCapabilities(response.data))
-      .catch(() => setCapabilities(null));
-    if (supported && navigator.serviceWorker) {
-      navigator.serviceWorker.ready
-        .then((registration) => registration.pushManager.getSubscription())
-        .then((subscription) => {
-          if (subscription) setPushState((current) => ({ ...current, enabled: true }));
-        })
-        .catch(() => {});
-    }
-  }, []);
-
-  const enablePush = async () => {
-    if (!pushState.supported) {
-      showToast('This browser does not support web push notifications.', 'error');
-      return;
-    }
-    setPushBusy(true);
-    try {
-      const { data: keyResponse } = await api.get('/notifications/push/public-key');
-      if (!keyResponse.data?.enabled || !keyResponse.data?.publicKey) {
-        throw new Error('Browser push is not configured on the server (VAPID keys are missing).');
-      }
-      const permission = await Notification.requestPermission();
-      setPushState((current) => ({ ...current, permission }));
-      if (permission !== 'granted') {
-        throw new Error('Notification permission was not granted.');
-      }
-      const registration = await navigator.serviceWorker.ready;
-      const subscription =
-        (await registration.pushManager.getSubscription()) ||
-        (await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(
-            keyResponse.data.publicKey || VAPID_PUBLIC_KEY
-          ),
-        }));
-      await api.post('/notifications/push/subscribe', subscription.toJSON());
-      setPushState((current) => ({ ...current, enabled: true }));
-      showToast('Browser push is enabled for this device.');
-    } catch (err) {
-      showToast(getApiError(err).message || err.message, 'error');
-    } finally {
-      setPushBusy(false);
-    }
-  };
-
-  const disablePush = async () => {
-    setPushBusy(true);
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.getSubscription();
-      if (subscription) {
-        await api.delete('/notifications/push/subscribe', { data: subscription.toJSON() });
-        await subscription.unsubscribe();
-      }
-      setPushState((current) => ({ ...current, enabled: false }));
-      showToast('Browser push is disabled for this device.');
-    } catch (err) {
-      showToast(getApiError(err).message, 'error');
-    } finally {
-      setPushBusy(false);
-    }
-  };
 
   useEffect(() => {
     let cancelled = false;
@@ -216,40 +128,6 @@ export default function Notifications() {
             </button>
             <Link to="/profile#notifications" className="btn btn-primary btn-small">
               Alert settings
-            </Link>
-          </div>
-        </div>
-
-        <div className="notification-note notification-push-panel">
-          <div className="push-copy">
-            <strong>Browser notifications</strong>
-            <p className="muted small">
-              {pushState.supported
-                ? pushState.enabled
-                  ? 'Browser push is enabled on this device.'
-                  : capabilities && !capabilities.browserPush
-                  ? 'Browser push is not available right now. In-app reminders still work.'
-                  : 'Enable browser push to receive reminders even when this tab is closed.'
-                : 'This browser does not support web push. In-app reminders remain available.'}
-            </p>
-          </div>
-          <div className="push-actions">
-            {pushState.enabled ? (
-              <button className="btn btn-text btn-small" type="button" onClick={disablePush} disabled={pushBusy}>
-                Disable
-              </button>
-            ) : (
-              <button
-                className="btn btn-primary btn-small"
-                type="button"
-                onClick={enablePush}
-                disabled={pushBusy || !capabilities?.browserPush}
-              >
-                {pushBusy ? 'Enabling…' : 'Enable browser push'}
-              </button>
-            )}
-            <Link to="/profile#notifications" className="muted small">
-              Change channels
             </Link>
           </div>
         </div>
