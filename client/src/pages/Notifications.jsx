@@ -118,18 +118,6 @@ export default function Notifications() {
     }
   };
 
-  const testPush = async () => {
-    setPushBusy(true);
-    try {
-      await api.post('/notifications/push/test');
-      showToast('Test notification sent. Check your system notifications.');
-    } catch (err) {
-      showToast(getApiError(err).message, 'error');
-    } finally {
-      setPushBusy(false);
-    }
-  };
-
   useEffect(() => {
     let cancelled = false;
     api
@@ -234,40 +222,22 @@ export default function Notifications() {
 
         <div className="notification-note notification-push-panel">
           <div className="push-copy">
-            <strong>Delivery channels</strong>
-            <div className="push-badges">
-              <span className="source-badge source-live">In-app working</span>
-              <span className={`source-badge ${capabilities?.calendar ? 'source-live' : 'source-demo'}`}>
-                Calendar .ics
-              </span>
-              <span className={`source-badge ${capabilities?.browserPush ? 'source-live' : 'source-demo'}`}>
-                {capabilities?.browserPush ? 'Browser push available' : 'Browser push not configured'}
-              </span>
-              <span className={`source-badge ${capabilities?.whatsapp ? 'source-live' : 'source-demo'}`}>
-                {capabilities?.whatsapp ? 'WhatsApp configured' : 'WhatsApp not configured'}
-              </span>
-              <span className={`source-badge ${capabilities?.email ? 'source-live' : 'source-demo'}`}>
-                {capabilities?.email ? 'Email available' : 'Email not configured'}
-              </span>
-            </div>
+            <strong>Browser notifications</strong>
             <p className="muted small">
               {pushState.supported
                 ? pushState.enabled
                   ? 'Browser push is enabled on this device.'
+                  : capabilities && !capabilities.browserPush
+                  ? 'Browser push is not available right now. In-app reminders still work.'
                   : 'Enable browser push to receive reminders even when this tab is closed.'
                 : 'This browser does not support web push. In-app reminders remain available.'}
             </p>
           </div>
           <div className="push-actions">
             {pushState.enabled ? (
-              <>
-                <button className="btn btn-outline btn-small" type="button" onClick={testPush} disabled={pushBusy}>
-                  Send test push
-                </button>
-                <button className="btn btn-text btn-small" type="button" onClick={disablePush} disabled={pushBusy}>
-                  Disable
-                </button>
-              </>
+              <button className="btn btn-text btn-small" type="button" onClick={disablePush} disabled={pushBusy}>
+                Disable
+              </button>
             ) : (
               <button
                 className="btn btn-primary btn-small"

@@ -3329,6 +3329,15 @@
   cursor: pointer;
 }
 
+.verify-address {
+  overflow-wrap: anywhere;
+}
+
+.verify-status:not(:empty) {
+  margin-top: 0.75rem;
+  color: #7f3028;
+}
+
 .vx-field-hint {
   color: rgba(52, 40, 32, 0.7);
   font-size: 0.8rem;

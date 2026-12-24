@@ -29,6 +29,8 @@ export default function SmoothScroll({ children }) {
         autoRaf: !prefersReducedMotion,
         // Keep native-feeling smoothness; anchors work with existing routes/links.
         anchors: true,
+        // Let menus and lists with their own scrollbar scroll before the page does.
+        allowNestedScroll: true,
         // Respect reduced-motion: fall back to immediate (non-animated) scrolling.
         ...(prefersReducedMotion ? { lerp: 1, duration: 0 } : {}),
       }}

@@ -55,11 +55,11 @@
   /* ---- Typography (Visual Design Guide) ---- */
   --font-display-primary: 'Playfair Display', serif;
   --font-display-secondary: 'DM Serif Display', serif;
-  --font-body: 'Inter', sans-serif;
+  --font-body: 'Times New Roman', Times, serif;
   --font-handwriting: 'Caveat', cursive;
   --font-editorial-italic: 'Adobe Caslon Pro', 'Playfair Display', serif;
   --font-merguda: 'Merguda Serif', 'DM Serif Display', serif;
-  --font-market-deco: 'Market Deco', 'Inter', sans-serif;
+  --font-market-deco: 'Times New Roman', Times, serif;
   --font-postcard-title: 'Rainwashed', 'Merguda Serif', serif;
   --font-postcard-text: 'Times New Roman', Times, serif;
 

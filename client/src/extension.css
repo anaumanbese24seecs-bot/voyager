@@ -588,6 +588,10 @@
   border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
+.modal-sm {
+  max-width: 480px;
+}
+
 .modal-md {
   max-width: 660px;
 }
@@ -635,6 +639,12 @@
 .modal-body {
   padding: 1.5rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Focused only so arrow keys scroll it; it is not a control. */
+.modal-panel .modal-body:focus-visible {
+  outline: none;
 }
 
 .modal-actions {
@@ -4788,12 +4798,6 @@ textarea:focus-visible,
   flex-direction: column;
   gap: 0.45rem;
   min-width: 0;
-}
-
-.push-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
 }
 
 .push-copy p {

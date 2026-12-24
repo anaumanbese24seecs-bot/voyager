@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useDialogScroll } from '../hooks/useDialogScroll';
 import api, { getApiError } from '../api/client';
 import { formatDate, formatPKR, to12Hour } from '../utils/format';
 import { FieldError } from './UI';
@@ -21,6 +22,7 @@ export default function BookingDialog({ service, serviceType, open, onClose }) {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [confirmed, setConfirmed] = useState(null);
+  const bodyRef = useDialogScroll(Boolean(open && service));
 
   if (!open || !service) return null;
 
@@ -105,7 +107,11 @@ export default function BookingDialog({ service, serviceType, open, onClose }) {
   };
 
   return (
-    <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && reset()}>
+    <div
+      className="modal-backdrop"
+      data-lenis-prevent
+      onMouseDown={(event) => event.target === event.currentTarget && reset()}
+    >
       <div className="modal-panel modal-md" role="dialog" aria-modal="true" aria-label={`Book ${service.name}`}>
         <div className="modal-head">
           <div>
@@ -116,7 +122,7 @@ export default function BookingDialog({ service, serviceType, open, onClose }) {
             ×
           </button>
         </div>
-        <div className="modal-body">
+        <div className="modal-body" ref={bodyRef} tabIndex={-1}>
           {confirmed ? (
             <div className="booking-confirmed">
               <span className="v-empty-mark">✦</span>
